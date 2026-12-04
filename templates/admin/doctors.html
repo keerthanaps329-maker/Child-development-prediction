@@ -1,0 +1,480 @@
+{% extends "admin/base.html" %}
+{% block title %}Doctor Management — Admin Portal{% endblock %}
+
+{% block content %}
+{% set speciality_options = [
+'Pediatric Neurologist',
+'Child Psychologist',
+'Speech Therapist',
+'Occupational Therapist',
+'Developmental Pediatrician',
+'Behavioral Therapist',
+'Physiotherapist',
+'Special Educator'
+] %}
+{% set day_options = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] %}
+
+<div class="container-fluid px-4 py-4">
+
+  <!-- Page Header -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <h4 class="fw-bold mb-1"><i class="fas fa-user-md me-2 text-primary"></i>Doctor Management</h4>
+      <p class="text-muted small mb-0">Add, review, approve, and manage specialist doctors for the ChildGrowth AI
+        platform.</p>
+    </div>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addDoctorModal">
+      <i class="fas fa-plus me-1"></i>Add Doctor
+    </button>
+  </div>
+
+  <!-- Alerts -->
+  {% if error %}
+  <div class="alert alert-danger alert-dismissible fade show shadow-sm">
+    <i class="fas fa-exclamation-triangle me-2"></i>{{ error }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  {% endif %}
+  {% if success %}
+  <div class="alert alert-success alert-dismissible fade show shadow-sm">
+    <i class="fas fa-check-circle me-2"></i>{{ success }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  {% endif %}
+
+  <!-- Summary Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="card border-0 shadow-sm text-center p-3">
+        <div class="fs-2 fw-bold text-primary">{{ doctors | length }}</div>
+        <div class="small text-muted">Total Doctors</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card border-0 shadow-sm text-center p-3">
+        <div class="fs-2 fw-bold text-success">{{ doctors | selectattr('approval_status', 'equalto', 'Approved') | list
+          | length }}</div>
+        <div class="small text-muted">Approved</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card border-0 shadow-sm text-center p-3">
+        <div class="fs-2 fw-bold text-warning">{{ doctors | selectattr('approval_status', 'equalto', 'Pending') | list |
+          length }}</div>
+        <div class="small text-muted">Pending Approval</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card border-0 shadow-sm text-center p-3">
+        <div class="fs-2 fw-bold text-danger">{{ doctors | selectattr('approval_status', 'equalto', 'Rejected') | list |
+          length }}</div>
+        <div class="small text-muted">Rejected</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Doctors Table -->
+  <div class="card border-0 shadow-sm">
+    <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+      <span class="fw-semibold text-dark"><i class="fas fa-list me-2 text-primary"></i>Registered Doctors</span>
+      <span class="badge bg-primary rounded-pill">{{ doctors | length }}</span>
+    </div>
+    <div class="card-body p-0">
+      {% if doctors %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th class="ps-4">#</th>
+              <th>Doctor Name</th>
+              <th>Speciality</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Available Days</th>
+              <th>Available Time</th>
+              <th>Approval Status</th>
+              <th class="text-center pe-4">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for doc in doctors %}
+            <tr>
+              <td class="ps-4 text-muted small">{{ loop.index }}</td>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center"
+                    style="width:36px;height:36px;font-size:14px;font-weight:600;flex-shrink:0;">
+                    {{ doc.doctor_name[:1] | upper }}
+                  </div>
+                  <span class="fw-semibold text-dark">Dr. {{ doc.doctor_name }}</span>
+                </div>
+              </td>
+              <td>
+                {% for sp in (doc.speciality or '').split(',') %}
+                {% if sp.strip() %}
+                <span class="badge bg-info-subtle text-info border border-info-subtle px-2 mb-1">{{ sp.strip() }}</span>
+                {% endif %}
+                {% endfor %}
+              </td>
+              <td class="text-muted small">{{ doc.email or '—' }}</td>
+              <td class="text-muted small">{{ doc.phone or '—' }}</td>
+              <td class="text-muted small">{{ doc.available_days or '—' }}</td>
+              <td class="text-muted small">{{ doc.available_time or '—' }}</td>
+              <td>
+                {% if doc.approval_status == 'Approved' %}
+                <span class="badge bg-success-subtle text-success border border-success-subtle px-2">Approved</span>
+                {% elif doc.approval_status == 'Rejected' %}
+                <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2">Rejected</span>
+                {% else %}
+                <span
+                  class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2">Pending</span>
+                {% endif %}
+              </td>
+              <td class="text-center pe-4">
+                <div class="d-flex justify-content-center gap-1">
+                  {% if doc.approval_status != 'Approved' %}
+                  <form method="POST" action="{{ url_for('admin_doctors') }}" class="d-inline">
+                    <input type="hidden" name="action" value="approve">
+                    <input type="hidden" name="doc_id" value="{{ doc.doctor_id }}">
+                    <button type="submit" class="btn btn-sm btn-outline-success" title="Approve">
+                      <i class="fas fa-check"></i>
+                    </button>
+                  </form>
+                  {% endif %}
+                  {% if doc.approval_status != 'Rejected' %}
+                  <form method="POST" action="{{ url_for('admin_doctors') }}" class="d-inline">
+                    <input type="hidden" name="action" value="reject">
+                    <input type="hidden" name="doc_id" value="{{ doc.doctor_id }}">
+                    <button type="submit" class="btn btn-sm btn-outline-warning" title="Reject">
+                      <i class="fas fa-times"></i>
+                    </button>
+                  </form>
+                  {% endif %}
+                  <button type="button" class="btn btn-sm btn-outline-primary" title="Edit"
+                    data-id="{{ doc.doctor_id }}" data-name="{{ doc.doctor_name }}"
+                    data-speciality="{{ doc.speciality }}" data-email="{{ doc.email or '' }}"
+                    data-phone="{{ doc.phone or '' }}" data-days="{{ doc.available_days or '' }}"
+                    data-time="{{ doc.available_time or '' }}" data-bs-toggle="modal" data-bs-target="#editDoctorModal"
+                    onclick="openEditDoctor(this)">
+                    <i class="fas fa-edit"></i>
+                  </button>
+                  <button type="button" class="btn btn-sm btn-outline-danger" title="Remove"
+                    data-id="{{ doc.doctor_id }}" data-name="{{ doc.doctor_name }}" data-bs-toggle="modal"
+                    data-bs-target="#deleteDoctorModal" onclick="openDeleteDoctor(this)">
+                    <i class="fas fa-trash-alt"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="text-center py-5 text-muted">
+        <i class="fas fa-user-md fa-3x mb-3 opacity-25"></i>
+        <h6>No Doctors Added Yet</h6>
+        <p class="small mb-3">Click "Add Doctor" to register the first specialist.</p>
+        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addDoctorModal">
+          <i class="fas fa-plus me-1"></i>Add Doctor
+        </button>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Add Doctor Modal -->
+<div class="modal fade" id="addDoctorModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title"><i class="fas fa-user-md me-2"></i>Add New Doctor</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="addDoctorForm" method="POST" action="{{ url_for('admin_doctors') }}"
+        onsubmit="return validateDoctorForm('add')">
+        <input type="hidden" name="action" value="add">
+        <div class="modal-body p-4">
+          <div id="addFormError" class="alert alert-danger py-2 small d-none"></div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Doctor Name <span class="text-danger">*</span></label>
+              <input type="text" name="doctor_name" class="form-control" placeholder="e.g. Priya Sharma" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Email <span class="text-danger">*</span></label>
+              <input type="email" name="email" class="form-control" placeholder="doctor@hospital.com" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Phone <span class="text-danger">*</span></label>
+              <input type="tel" name="phone" id="addDocPhone" class="form-control" placeholder="e.g. 9876543210"
+                maxlength="10" minlength="10" pattern="\d{10}" inputmode="numeric"
+                title="Enter an exact 10-digit phone number"
+                oninput="this.value = this.value.replace(/\D/g, '').slice(0, 10)" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">Start Time <span class="text-danger">*</span></label>
+              <input type="time" name="start_time" id="addStartTime" class="form-control" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">End Time <span class="text-danger">*</span></label>
+              <input type="time" name="end_time" id="addEndTime" class="form-control" required>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label fw-semibold">Speciality <span class="text-danger">*</span> <small
+                  class="fw-normal text-muted">(Select one or more)</small></label>
+              <div class="row g-2">
+                {% for sp in speciality_options %}
+                <div class="col-6 col-md-4">
+                  <div class="form-check">
+                    <input class="form-check-input border-secondary add-spec-checkbox" type="checkbox" name="speciality"
+                      value="{{ sp }}" id="addSpec{{ loop.index }}">
+                    <label class="form-check-label small" for="addSpec{{ loop.index }}">{{ sp }}</label>
+                  </div>
+                </div>
+                {% endfor %}
+              </div>
+              <input type="text" name="custom_speciality" id="addCustomSpec" class="form-control form-control-sm mt-2"
+                placeholder="Other speciality (optional)">
+            </div>
+
+            <div class="col-12">
+              <label class="form-label fw-semibold">Available Days <span class="text-danger">*</span></label>
+              <div class="d-flex flex-wrap gap-3 pt-1">
+                {% for day in day_options %}
+                <div class="form-check m-0">
+                  <input class="form-check-input border-secondary add-day-checkbox" type="checkbox"
+                    name="available_days" value="{{ day }}" id="addDay{{ day }}">
+                  <label class="form-check-label small" for="addDay{{ day }}">{{ day }}</label>
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-top">
+          <button type="reset" class="btn btn-outline-secondary" onclick="clearDoctorErrors('add')">
+            <i class="fas fa-eraser me-1"></i>Clear
+          </button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary px-4">
+            <i class="fas fa-plus me-1"></i>Add Doctor
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Doctor Modal -->
+<div class="modal fade" id="editDoctorModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title"><i class="fas fa-user-edit me-2"></i>Edit Doctor</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form id="editDoctorForm" method="POST" action="{{ url_for('admin_doctors') }}"
+        onsubmit="return validateDoctorForm('edit')">
+        <input type="hidden" name="action" value="edit">
+        <input type="hidden" name="doc_id" id="editDocId">
+        <div class="modal-body p-4">
+          <div id="editFormError" class="alert alert-danger py-2 small d-none"></div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Doctor Name <span class="text-danger">*</span></label>
+              <input type="text" name="doctor_name" id="editDocName" class="form-control" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Email <span class="text-danger">*</span></label>
+              <input type="email" name="email" id="editDocEmail" class="form-control" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Phone <span class="text-danger">*</span></label>
+              <input type="tel" name="phone" id="editDocPhone" class="form-control" placeholder="e.g. 9876543210"
+                maxlength="10" minlength="10" pattern="\d{10}" inputmode="numeric"
+                title="Enter an exact 10-digit phone number"
+                oninput="this.value = this.value.replace(/\D/g, '').slice(0, 10)" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">Start Time <span class="text-danger">*</span></label>
+              <input type="time" name="start_time" id="editStartTime" class="form-control" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">End Time <span class="text-danger">*</span></label>
+              <input type="time" name="end_time" id="editEndTime" class="form-control" required>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label fw-semibold">Speciality <span class="text-danger">*</span> <small
+                  class="fw-normal text-muted">(Select one or more)</small></label>
+              <div class="row g-2">
+                {% for sp in speciality_options %}
+                <div class="col-6 col-md-4">
+                  <div class="form-check">
+                    <input class="form-check-input border-secondary edit-spec-checkbox" type="checkbox"
+                      name="speciality" value="{{ sp }}" id="editSpec{{ loop.index }}">
+                    <label class="form-check-label small" for="editSpec{{ loop.index }}">{{ sp }}</label>
+                  </div>
+                </div>
+                {% endfor %}
+              </div>
+              <input type="text" name="custom_speciality" id="editCustomSpec" class="form-control form-control-sm mt-2"
+                placeholder="Other speciality (optional)">
+            </div>
+
+            <div class="col-12">
+              <label class="form-label fw-semibold">Available Days <span class="text-danger">*</span></label>
+              <div class="d-flex flex-wrap gap-3 pt-1">
+                {% for day in day_options %}
+                <div class="form-check m-0">
+                  <input class="form-check-input border-secondary edit-day-checkbox" type="checkbox"
+                    name="available_days" value="{{ day }}" id="editDay{{ day }}">
+                  <label class="form-check-label small" for="editDay{{ day }}">{{ day }}</label>
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-top">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary px-4">
+            <i class="fas fa-save me-1"></i>Save Changes
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Doctor Modal -->
+<div class="modal fade" id="deleteDoctorModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title"><i class="fas fa-trash-alt me-2"></i>Confirm Removal</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="POST" action="{{ url_for('admin_doctors') }}">
+        <input type="hidden" name="action" value="delete">
+        <input type="hidden" name="doc_id" id="deleteDocId">
+        <div class="modal-body p-4 text-dark">
+          <p class="mb-0">Remove <strong id="deleteDocName"></strong>?</p>
+        </div>
+        <div class="modal-footer border-top">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-danger px-4">Remove</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  function clearDoctorErrors(prefix) {
+    const errBox = document.getElementById(prefix + 'FormError');
+    if (errBox) {
+      errBox.classList.add('d-none');
+      errBox.textContent = '';
+    }
+  }
+
+  function validateDoctorForm(prefix) {
+    clearDoctorErrors(prefix);
+    const errBox = document.getElementById(prefix + 'FormError');
+    const phoneVal = (document.getElementById(prefix === 'add' ? 'addDocPhone' : 'editDocPhone').value || '').trim();
+    const specChecked = document.querySelectorAll('.' + prefix + '-spec-checkbox:checked').length;
+    const customSpec = (document.getElementById(prefix === 'add' ? 'addCustomSpec' : 'editCustomSpec').value || '').trim();
+    const daysChecked = document.querySelectorAll('.' + prefix + '-day-checkbox:checked').length;
+    const startTime = document.getElementById(prefix + 'StartTime').value;
+    const endTime = document.getElementById(prefix + 'EndTime').value;
+
+    if (!/^\d{10}$/.test(phoneVal)) {
+      errBox.textContent = 'Phone number must be exactly 10 digits.';
+      errBox.classList.remove('d-none');
+      return false;
+    }
+    if (specChecked === 0 && !customSpec) {
+      errBox.textContent = 'Please select or enter at least one Speciality.';
+      errBox.classList.remove('d-none');
+      return false;
+    }
+    if (daysChecked === 0) {
+      errBox.textContent = 'Please select at least one Available Day.';
+      errBox.classList.remove('d-none');
+      return false;
+    }
+    if (startTime && endTime && endTime <= startTime) {
+      errBox.textContent = 'End Time must be later than Start Time.';
+      errBox.classList.remove('d-none');
+      return false;
+    }
+    return true;
+  }
+
+  function to24h(timeStr) {
+    const m = (timeStr || '').trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+    if (!m) return '';
+    let h = parseInt(m[1], 10);
+    const min = m[2];
+    const mer = m[3].toUpperCase();
+    if (mer === 'PM' && h !== 12) h += 12;
+    if (mer === 'AM' && h === 12) h = 0;
+    return String(h).padStart(2, '0') + ':' + min;
+  }
+
+  function openEditDoctor(btn) {
+    clearDoctorErrors('edit');
+    document.getElementById('editDocId').value = btn.dataset.id;
+    document.getElementById('editDocName').value = btn.dataset.name;
+    document.getElementById('editDocEmail').value = btn.dataset.email;
+    document.getElementById('editDocPhone').value = btn.dataset.phone;
+
+    const specs = (btn.dataset.speciality || '').split(',').map(s => s.trim()).filter(Boolean);
+    const knownSpecs = new Set();
+    document.querySelectorAll('.edit-spec-checkbox').forEach(cb => {
+      knownSpecs.add(cb.value);
+      cb.checked = specs.includes(cb.value);
+    });
+    const extraSpecs = specs.filter(s => !knownSpecs.has(s));
+    document.getElementById('editCustomSpec').value = extraSpecs.join(', ');
+
+    const shortToFull = {
+      Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday',
+      Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday'
+    };
+    const days = (btn.dataset.days || '').split(',').map(d => shortToFull[d.trim()] || d.trim());
+    document.querySelectorAll('.edit-day-checkbox').forEach(cb => {
+      cb.checked = days.includes(cb.value);
+    });
+
+    const parts = (btn.dataset.time || '').split('-').map(p => p.trim());
+    document.getElementById('editStartTime').value = parts[0] ? to24h(parts[0]) : '';
+    document.getElementById('editEndTime').value = parts[1] ? to24h(parts[1]) : '';
+  }
+
+  function openDeleteDoctor(btn) {
+    document.getElementById('deleteDocId').value = btn.dataset.id;
+    document.getElementById('deleteDocName').textContent = 'Dr. ' + btn.dataset.name;
+  }
+</script>
+
+<style>
+  #addDoctorModal .modal-body,
+  #addDoctorModal .form-label,
+  #addDoctorModal .form-check-label,
+  #addDoctorModal .form-control,
+  #addDoctorModal .form-select,
+  #editDoctorModal .modal-body,
+  #editDoctorModal .form-label,
+  #editDoctorModal .form-check-label,
+  #editDoctorModal .form-control,
+  #editDoctorModal .form-select,
+  #deleteDoctorModal .modal-body {
+    color: #000000 !important;
+  }
+</style>
+{% endblock %}

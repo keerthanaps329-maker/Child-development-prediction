@@ -1,0 +1,115 @@
+{% extends "admin/base.html" %}
+{% block title %}Child Profiles — Admin Portal{% endblock %}
+{% block page_title %}Child Information Management{% endblock %}
+
+{% block content %}
+<div class="admin-card">
+  <div class="admin-card-header flex-wrap gap-2">
+    <div>
+      <div class="d-flex align-items-center gap-2">
+        <h3 class="admin-card-title mb-0"><i class="fas fa-child me-2 text-teal" style="color:#0d9488;"></i>Child Profiles</h3>
+        {% if include_test %}
+          <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">All Profiles (Inc. Test)</span>
+        {% else %}
+          <span class="badge bg-success-subtle text-success border border-success-subtle"><i class="fas fa-shield-alt me-1"></i>Genuine Profiles Only</span>
+        {% endif %}
+      </div>
+      <small class="text-muted">Total: {{ children|length }} child profiles registered by genuine parent accounts</small>
+    </div>
+
+    <!-- Search and Age Filters -->
+    <form method="GET" action="{{ url_for('admin_children') }}" class="d-flex flex-wrap gap-2 align-items-center">
+      <div class="input-group input-group-sm" style="width: 220px;">
+        <span class="input-group-text bg-light border-end-0"><i class="fas fa-search text-muted"></i></span>
+        <input type="text" name="q" class="form-control border-start-0 ps-0" placeholder="Child name or ID..." value="{{ search_query or '' }}">
+      </div>
+
+      <div class="input-group input-group-sm" style="width: 130px;">
+        <span class="input-group-text bg-light">Min Age</span>
+        <input type="number" step="0.5" name="min_age" class="form-control" placeholder="0" value="{{ min_age or '' }}">
+      </div>
+
+      <div class="input-group input-group-sm" style="width: 130px;">
+        <span class="input-group-text bg-light">Max Age</span>
+        <input type="number" step="0.5" name="max_age" class="form-control" placeholder="18" value="{{ max_age or '' }}">
+      </div>
+
+      <select name="gender" class="form-select form-select-sm" style="width: 110px;">
+        <option value="">Gender</option>
+        <option value="Male" {% if gender == 'Male' %}selected{% endif %}>Male</option>
+        <option value="Female" {% if gender == 'Female' %}selected{% endif %}>Female</option>
+      </select>
+
+      <button type="submit" class="btn btn-sm btn-primary">Filter</button>
+      {% if search_query or min_age or max_age or gender %}
+        <a href="{{ url_for('admin_children') }}" class="btn btn-sm btn-outline-secondary">Reset</a>
+      {% endif %}
+    </form>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table admin-table align-middle">
+      <thead>
+        <tr>
+          <th>Child ID</th>
+          <th>Child Name</th>
+          <th>Age (Yrs)</th>
+          <th>Gender</th>
+          <th>Parent Name</th>
+          <th>Parent Email</th>
+          <th>Screenings</th>
+          <th>Registered Date</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in children %}
+        <tr>
+          <td><span class="badge bg-light text-dark border">#{{ c.id }}</span></td>
+          <td>
+            <div class="fw-bold text-dark">{{ c.name }}</div>
+            {% if c.dob %}<small class="text-muted">DOB: {{ c.dob }}</small>{% endif %}
+          </td>
+          <td>
+            <span class="fw-semibold">{{ c.age }}</span>
+          </td>
+          <td>
+            {% if c.gender == 'Male' %}
+              <span class="badge bg-primary-subtle text-primary border"><i class="fas fa-mars me-1"></i>Male</span>
+            {% else %}
+              <span class="badge bg-danger-subtle text-danger border"><i class="fas fa-venus me-1"></i>Female</span>
+            {% endif %}
+          </td>
+          <td>
+            <a href="{{ url_for('admin_parent_detail', parent_id=c.parent_id) }}" class="text-decoration-none fw-semibold text-dark">
+              {{ c.parent_name }}
+            </a>
+          </td>
+          <td>
+            <small class="text-muted"><i class="far fa-envelope me-1"></i>{{ c.parent_email }}</small>
+          </td>
+          <td>
+            <span class="badge bg-secondary-subtle text-secondary-emphasis border">
+              {{ c.screening_count }} screening{% if c.screening_count != 1 %}s{% endif %}
+            </span>
+          </td>
+          <td class="small text-muted">{{ c.created_at[:10] }}</td>
+          <td class="text-end">
+            <a href="{{ url_for('admin_child_detail', child_id=c.id) }}" class="btn btn-sm btn-outline-primary">
+              <i class="fas fa-eye me-1"></i>View Profile
+            </a>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="9" class="text-center py-5 text-muted">
+            <i class="fas fa-child fs-3 d-block mb-2 text-secondary opacity-50"></i>
+            No child profiles found matching criteria.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,99 @@
+================================================================================
+CHILD DEVELOPMENT AI - DATA PREPROCESSING REPORT
+Project: Explainable AI for Child Development Prediction Using Random Forest & SHAP
+================================================================================
+
+1. ORIGINAL DATASET DIMENSIONS:
+   - Total Records (Rows) : 5,000
+   - Total Features (Cols): 47
+   - Source Sheet         : Dataset
+
+2. DATA CLEANING & VALIDATION:
+   - Missing Values Before Cleaning: 0
+   - Missing Values After Cleaning : 0
+   - Missing Value Handling Policy : Median for numerical features, Mode for categorical features
+   - Note on Missing Values        : The raw Excel dataset is complete with 0 missing cells.
+   - Duplicate Rows Before Cleaning: 0
+   - Duplicate Rows Removed        : 0
+   - Score Range Validations       : All questionnaire items valid binary (0/1); all assessment scores within [0, 10].
+
+3. FEATURE CATEGORIZATION & COUNTS:
+   - Demographics (9): Age, Gender, Ethnicity, Country_of_Residence, Born_with_Jaundice, Family_Member_with_PDD, Who_Completed_Test, Previous_Screening, Screening_Method_Type
+   - Questionnaire Items (10): 10 screening question responses (binary 0/1)
+   - Screening & Assessment Scores (8): Screening_Score, Comprehension_Score, Expression_Score, Attention_Span_Score, Listening_Skill_Score, Vocabulary_Score, Speech_Clarity_Score, Social_Interaction_Score
+   - Behavioral Features (7): Sensory_Processing_Score, Behavioral_Regulation_Score, Emotional_Control_Score, Repetitive_Behavior_Score, Peer_Interaction_Score, Cooperation_Score, Group_Participation_Score
+   - Development Indicators (8): Fine_Motor_Skills_Score, Daily_Living_Skills_Score, Hand_Eye_Coordination_Score, Gross_Motor_Skills_Score, Balance_Score, Muscle_Strength_Score, Coordination_Score, Mobility_Score
+
+4. EXCLUDED COLUMNS FROM PREDICTORS:
+   - Excluded (4): Occupational_Therapy_Screening, Behavioral_Therapy_Screening, Group_Therapy_Screening, Physiotherapy_Screening
+   - Reason for Exclusion:
+     These columns represent downstream therapy referral decisions (Occupational,
+     Behavioral, Group, and Physiotherapy Screenings). They are therapy outcomes,
+     not baseline developmental screening attributes, and must not be used as
+     predictors for Developmental_Status to avoid clinical workflow leakage.
+
+5. TARGET LEAKAGE & COLLINEARITY ANALYSIS:
+   - Collinear Features Detected:
+     * Screening_Score is the exact sum of Q1 through Q10 (diff = 0).
+       This introduces multicollinearity between the aggregate score and individual
+       question responses. Tree models (Random Forest) are resilient to this, but
+       feature importance is distributed across both.
+   - Highest Pearson Correlation with Target:
+     * Expression_Score (-0.4112)
+     * Comprehension_Score (-0.4037)
+     * Vocabulary_Score (-0.3993)
+     * Listening_Skill_Score (-0.3973)
+     * Attention_Span_Score (-0.3924)
+     * Screening_Score (+0.3697)
+   - Leakage Conclusion: No single feature has correlation >0.85; no target leakage detected.
+
+6. CATEGORICAL ENCODING TECHNIQUES:
+   - Binary Encoding (mapped to 0/1):
+     * Gender: {'Female': 0, 'Male': 1}
+     * Born_with_Jaundice: {'No': 0, 'Yes': 1}
+     * Family_Member_with_PDD: {'No': 0, 'Yes': 1}
+     * Previous_Screening: {'No': 0, 'Yes': 1}
+   - One-Hot Encoding (nominal categories):
+     * Ethnicity (10 levels)
+     * Country_of_Residence (7 levels)
+     * Who_Completed_Test (5 levels)
+   - Target Encoding:
+     * Normal  -> 0 (3,962 records, 79.24%)
+     * Delayed -> 1 (1,038 records, 20.76%)
+
+7. DATASET SPLITTING (STRICT ANTI-LEAKAGE):
+   - Training Set (70%): 3,500 samples
+     * Normal (0) : 2,773 (79.23%)
+     * Delayed (1): 727 (20.77%)
+   - Testing Set (30%) : 1,500 samples
+     * Normal (0) : 1,189 (79.27%)
+     * Delayed (1): 311 (20.73%)
+   - Splitting Protocol: Stratified split with random_state=42.
+   - Transformers fitted STRICTLY on X_train; X_test transformed using learned parameters.
+
+8. FINAL PROCESSED DATASET DIMENSIONS:
+   - X_train dimensions: (3500, 61)
+   - X_test dimensions : (1500, 61)
+   - y_train dimensions: (3500,)
+   - y_test dimensions : (1500,)
+   - Total Transformed Predictor Features: 61
+
+9. PERSISTED OUTPUT ARTIFACTS:
+   - data/processed/cleaned_dataset.csv
+   - data/processed/encoded_dataset.csv
+   - data/processed/X_train.csv
+   - data/processed/X_test.csv
+   - data/processed/y_train.csv
+   - data/processed/y_test.csv
+   - data/processed/feature_mapping.json
+   - data/processed/preprocessing_summary.txt
+   - models/preprocessing_pipeline.pkl
+   - static/plots/missing_values_heatmap.png
+   - static/plots/target_distribution.png
+   - static/plots/numerical_distributions.png
+   - static/plots/categorical_distributions.png
+   - static/plots/correlation_heatmap.png
+
+================================================================================
+PREPROCESSING MODULE COMPLETED SUCCESSFULLY.
+================================================================================

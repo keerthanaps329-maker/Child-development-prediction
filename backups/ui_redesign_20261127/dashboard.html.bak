@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Child Development AI{% endblock %}
+{% block content %}
+
+<!-- Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="fw-bold mb-0">
+      <i class="fas fa-tachometer-alt me-2 text-primary"></i>Dashboard
+    </h2>
+    <p class="text-muted mb-0">Welcome back, {{ current_user.name }}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('chatbot_page') }}" class="btn btn-outline-primary">
+      <i class="fas fa-robot me-2"></i>AI Assistant
+    </a>
+    <a href="{{ url_for('add_child_route') }}" class="btn btn-primary">
+      <i class="fas fa-plus me-2"></i>Add Child
+    </a>
+  </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row g-4 mb-5">
+  <div class="col-sm-6 col-lg-3">
+    <div class="stat-card p-4 text-center">
+      <i class="fas fa-children fa-2x text-primary mb-2"></i>
+      <h2 class="fw-bold mb-0">{{ stats.total_children }}</h2>
+      <p class="text-muted mb-0">Children</p>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="stat-card p-4 text-center">
+      <i class="fas fa-clipboard-check fa-2x text-info mb-2"></i>
+      <h2 class="fw-bold mb-0">{{ stats.total_screenings }}</h2>
+      <p class="text-muted mb-0">Screenings</p>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="stat-card p-4 text-center">
+      <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+      <h2 class="fw-bold mb-0">{{ stats.normal_count }}</h2>
+      <p class="text-muted mb-0">Normal Results</p>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="stat-card p-4 text-center">
+      <i class="fas fa-exclamation-circle fa-2x text-warning mb-2"></i>
+      <h2 class="fw-bold mb-0">{{ stats.delayed_count }}</h2>
+      <p class="text-muted mb-0">Delayed Results</p>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Children List -->
+  <div class="col-lg-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-primary text-white d-flex justify-content-between">
+        <h5 class="mb-0"><i class="fas fa-child me-2"></i>Children</h5>
+        <a href="{{ url_for('add_child_route') }}" class="btn btn-sm btn-light">
+          <i class="fas fa-plus me-1"></i>Add
+        </a>
+      </div>
+      <div class="card-body p-0">
+        {% if children %}
+        <div class="list-group list-group-flush">
+          {% for child in children %}
+          <div class="list-group-item list-group-item-action">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <h6 class="mb-0 fw-bold">{{ child.name }}</h6>
+                <small class="text-muted">
+                  {{ child.age }} yrs | {{ child.gender }}
+                </small>
+              </div>
+              <div class="d-flex gap-2">
+                <a href="{{ url_for('questionnaire', child_id=child.id) }}"
+                   class="btn btn-sm btn-primary" title="Start Screening">
+                  <i class="fas fa-clipboard-list"></i>
+                </a>
+                <a href="{{ url_for('view_child', child_id=child.id) }}"
+                   class="btn btn-sm btn-outline-secondary" title="View Profile">
+                  <i class="fas fa-eye"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+          <i class="fas fa-child fa-3x mb-3 opacity-25"></i>
+          <p>No children added yet.</p>
+          <a href="{{ url_for('add_child_route') }}" class="btn btn-primary btn-sm">
+            <i class="fas fa-plus me-1"></i>Add First Child
+          </a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Screenings + Chart -->
+  <div class="col-lg-6">
+    <!-- Pie Chart -->
+    {% if stats.total_screenings > 0 %}
+    <div class="card shadow-sm mb-4">
+      <div class="card-header">
+        <h6 class="mb-0"><i class="fas fa-chart-pie me-2 text-primary"></i>Screening Results Overview</h6>
+      </div>
+      <div class="card-body">
+        <canvas id="resultsChart" height="180"></canvas>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Recent Screenings -->
+    <div class="card shadow-sm">
+      <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-history me-2"></i>Recent Screenings</h5>
+      </div>
+      <div class="card-body p-0">
+        {% if recent_screenings %}
+        <div class="list-group list-group-flush">
+          {% for s in recent_screenings[:6] %}
+          <a href="{{ url_for('result', screening_id=s.id) }}"
+             class="list-group-item list-group-item-action">
+            <div class="d-flex justify-content-between">
+              <div>
+                <span class="fw-semibold">{{ s.child_name }}</span>
+                <small class="text-muted ms-2">{{ s.screened_at[:10] }}</small>
+              </div>
+              <div class="d-flex align-items-center gap-2">
+                <span class="badge {% if s.prediction=='Normal' %}bg-success{% else %}bg-danger{% endif %}">
+                  {{ s.prediction }}
+                </span>
+                <a href="{{ url_for('therapy_recommendations', assessment_id=s.id) }}" class="btn btn-sm btn-outline-primary py-0 px-2" title="View AI Therapy Options" onclick="event.stopPropagation();">
+                  <i class="fas fa-stethoscope me-1"></i>Therapy
+                </a>
+              </div>
+            </div>
+          </a>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-4 text-muted">
+          <i class="fas fa-clipboard fa-2x mb-2 opacity-25"></i>
+          <p class="mb-0">No screenings yet.</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+{% block scripts %}
+{% if stats.total_screenings > 0 %}
+<script>
+const ctx = document.getElementById('resultsChart').getContext('2d');
+new Chart(ctx, {
+  type: 'doughnut',
+  data: {
+    labels: ['Normal', 'Delayed'],
+    datasets: [{
+      data: [{{ stats.normal_count }}, {{ stats.delayed_count }}],
+      backgroundColor: ['#2ecc71', '#e74c3c'],
+      borderWidth: 2
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { position: 'bottom' },
+      tooltip: {
+        callbacks: {
+          label: function(ctx) {
+            const total = ctx.dataset.data.reduce((a,b)=>a+b, 0);
+            const pct   = ((ctx.parsed / total)*100).toFixed(1);
+            return ctx.label + ': ' + ctx.parsed + ' (' + pct + '%)';
+          }
+        }
+      }
+    }
+  }
+});
+</script>
+{% endif %}
+{% endblock %}

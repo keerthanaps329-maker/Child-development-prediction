@@ -1,0 +1,107 @@
+{
+    "top_features_by_mean_abs_shap": [
+        {
+            "Rank": 1,
+            "Feature": "Comprehension_Score",
+            "Mean_Abs_SHAP": 0.038589822475019124
+        },
+        {
+            "Rank": 2,
+            "Feature": "Expression_Score",
+            "Mean_Abs_SHAP": 0.02573159800716748
+        },
+        {
+            "Rank": 3,
+            "Feature": "Attention_Span_Score",
+            "Mean_Abs_SHAP": 0.023368412483474016
+        },
+        {
+            "Rank": 4,
+            "Feature": "Speech_Clarity_Score",
+            "Mean_Abs_SHAP": 0.02181646574524953
+        },
+        {
+            "Rank": 5,
+            "Feature": "Vocabulary_Score",
+            "Mean_Abs_SHAP": 0.020415278124605044
+        },
+        {
+            "Rank": 6,
+            "Feature": "Social_Interaction_Score",
+            "Mean_Abs_SHAP": 0.020151990127422477
+        },
+        {
+            "Rank": 7,
+            "Feature": "Listening_Skill_Score",
+            "Mean_Abs_SHAP": 0.016709793938227253
+        },
+        {
+            "Rank": 8,
+            "Feature": "Screening_Score",
+            "Mean_Abs_SHAP": 0.011928909522534122
+        },
+        {
+            "Rank": 9,
+            "Feature": "Gross_Motor_Skills_Score",
+            "Mean_Abs_SHAP": 0.011389495884478308
+        },
+        {
+            "Rank": 10,
+            "Feature": "Coordination_Score",
+            "Mean_Abs_SHAP": 0.01133742884844715
+        },
+        {
+            "Rank": 11,
+            "Feature": "Fine_Motor_Skills_Score",
+            "Mean_Abs_SHAP": 0.009541217681141696
+        },
+        {
+            "Rank": 12,
+            "Feature": "Muscle_Strength_Score",
+            "Mean_Abs_SHAP": 0.008992095853026707
+        },
+        {
+            "Rank": 13,
+            "Feature": "Hand_Eye_Coordination_Score",
+            "Mean_Abs_SHAP": 0.008694718807551799
+        },
+        {
+            "Rank": 14,
+            "Feature": "Group_Participation_Score",
+            "Mean_Abs_SHAP": 0.007491706896568527
+        },
+        {
+            "Rank": 15,
+            "Feature": "Daily_Living_Skills_Score",
+            "Mean_Abs_SHAP": 0.007336622855896707
+        },
+        {
+            "Rank": 16,
+            "Feature": "Repetitive_Behavior_Score",
+            "Mean_Abs_SHAP": 0.007316645905632017
+        },
+        {
+            "Rank": 17,
+            "Feature": "Balance_Score",
+            "Mean_Abs_SHAP": 0.007209134395349101
+        },
+        {
+            "Rank": 18,
+            "Feature": "Sensory_Processing_Score",
+            "Mean_Abs_SHAP": 0.007114953365340081
+        },
+        {
+            "Rank": 19,
+            "Feature": "Peer_Interaction_Score",
+            "Mean_Abs_SHAP": 0.006762649428774906
+        },
+        {
+            "Rank": 20,
+            "Feature": "Mobility_Score",
+            "Mean_Abs_SHAP": 0.006680593391338661
+        }
+    ],
+    "expected_value_delayed": 0.31710000000000027,
+    "n_samples_explained": 300,
+    "n_features": 37
+}

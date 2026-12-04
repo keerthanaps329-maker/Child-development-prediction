@@ -1,0 +1,149 @@
+{% extends "admin/base.html" %}
+{% block title %}Parent Dossier #{{ parent.id }} — Admin Portal{% endblock %}
+{% block page_title %}Parent Details{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <a href="{{ url_for('admin_parents') }}" class="btn btn-sm btn-outline-secondary">
+    <i class="fas fa-arrow-left me-1"></i>Back to Parents List
+  </a>
+</div>
+
+<div class="row g-4 mb-4">
+  <!-- Parent Profile Card -->
+  <div class="col-lg-4">
+    <div class="admin-card">
+      <div class="admin-card-header bg-light">
+        <h3 class="admin-card-title"><i class="fas fa-id-card me-2 text-primary"></i>Parent Profile</h3>
+      </div>
+      <div class="card-body p-4 text-center">
+        <div class="rounded-circle bg-primary-subtle text-primary d-inline-flex align-items-center justify-content-center mb-3" style="width: 72px; height: 72px; font-size: 2rem;">
+          <i class="fas fa-user"></i>
+        </div>
+        <h4 class="fw-bold mb-1">{{ parent.name }}</h4>
+        <p class="text-muted mb-3"><i class="far fa-envelope me-1"></i>{{ parent.email }}</p>
+
+        <div class="border-top pt-3 text-start small">
+          <div class="d-flex justify-content-between py-1">
+            <span class="text-muted">Parent ID:</span>
+            <span class="fw-bold">#{{ parent.id }}</span>
+          </div>
+          <div class="d-flex justify-content-between py-1">
+            <span class="text-muted">Account Role:</span>
+            <span class="badge bg-secondary text-capitalize">{{ parent.role }}</span>
+          </div>
+          <div class="d-flex justify-content-between py-1">
+            <span class="text-muted">Registered On:</span>
+            <span class="fw-semibold">{{ parent.created_at[:16] }}</span>
+          </div>
+          <div class="d-flex justify-content-between py-1">
+            <span class="text-muted">Registered Children:</span>
+            <span class="fw-bold text-primary">{{ children|length }}</span>
+          </div>
+          <div class="d-flex justify-content-between py-1">
+            <span class="text-muted">Total Assessments:</span>
+            <span class="fw-bold text-indigo" style="color:#4f46e5;">{{ screenings|length }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Associated Children List -->
+  <div class="col-lg-8">
+    <div class="admin-card mb-4">
+      <div class="admin-card-header">
+        <h3 class="admin-card-title"><i class="fas fa-child me-2 text-teal" style="color:#0d9488;"></i>Registered Children ({{ children|length }})</h3>
+      </div>
+      <div class="table-responsive">
+        <table class="table admin-table align-middle">
+          <thead>
+            <tr>
+              <th>Child Name</th>
+              <th>Age</th>
+              <th>Gender</th>
+              <th>Created On</th>
+              <th>Screenings</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in children %}
+            <tr>
+              <td class="fw-bold">{{ c.name }}</td>
+              <td>{{ c.age }} yrs</td>
+              <td>{{ c.gender }}</td>
+              <td class="small text-muted">{{ c.created_at[:10] }}</td>
+              <td>
+                <span class="badge bg-light text-dark border">{{ c.screening_count }} screening{% if c.screening_count != 1 %}s{% endif %}</span>
+              </td>
+              <td class="text-end">
+                <a href="{{ url_for('admin_child_detail', child_id=c.id) }}" class="btn btn-sm btn-outline-info">
+                  <i class="fas fa-info-circle me-1"></i>View Child
+                </a>
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="6" class="text-center py-4 text-muted">No child profiles registered for this parent.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Screening History -->
+    <div class="admin-card">
+      <div class="admin-card-header">
+        <h3 class="admin-card-title"><i class="fas fa-history me-2 text-primary"></i>Assessment Records ({{ screenings|length }})</h3>
+      </div>
+      <div class="table-responsive">
+        <table class="table admin-table align-middle">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Child</th>
+              <th>Date</th>
+              <th>Prediction</th>
+              <th>Confidence</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in screenings %}
+            <tr>
+              <td><span class="badge bg-light text-secondary border">#{{ s.id }}</span></td>
+              <td class="fw-bold">{{ s.child_name }}</td>
+              <td class="small text-muted">{{ s.screened_at[:16] }}</td>
+              <td>
+                {% if s.prediction == 'Delayed' %}
+                  <span class="badge-delayed">Delayed</span>
+                {% else %}
+                  <span class="badge-normal">Normal</span>
+                {% endif %}
+              </td>
+              <td>
+                <small class="text-muted">
+                  Norm: {{ "%.0f"|format(s.probability_normal * 100) }}% |
+                  Delay: {{ "%.0f"|format(s.probability_delayed * 100) }}%
+                </small>
+              </td>
+              <td class="text-end">
+                <a href="{{ url_for('admin_prediction_details', screening_id=s.id) }}" class="btn btn-sm btn-outline-primary">
+                  <i class="fas fa-brain me-1"></i>SHAP Details
+                </a>
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="6" class="text-center py-4 text-muted">No assessment records found for this parent.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

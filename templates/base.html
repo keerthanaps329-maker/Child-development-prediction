@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}ChildGrowth AI — Explainable Child Development SaaS{% endblock %}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+  {% if current_user and request.endpoint != 'chatbot_page' %}
+  <link href="{{ url_for('static', filename='css/floating_chatbot.css') }}" rel="stylesheet">
+  {% endif %}
+  {% block head %}{% endblock %}
+</head>
+<body>
+
+{% if current_user %}
+<!-- ── Authenticated SaaS Application Shell (Sidebar + Top Header + Main Content) ── -->
+<div class="cg-app-wrapper">
+
+  <!-- A. LEFT SIDEBAR (Fixed dark navy #111F3A) -->
+  <aside id="cgSidebar" class="cg-sidebar">
+    <div class="cg-sidebar-brand">
+      <div class="cg-sidebar-logo">
+        <i class="fas fa-brain"></i>
+      </div>
+      <div>
+        <div class="cg-sidebar-title">ChildGrowth AI</div>
+        <div class="cg-sidebar-subtitle">Healthcare SaaS</div>
+      </div>
+    </div>
+
+    <!-- Navigation List with gradient active state -->
+    <ul class="cg-sidebar-nav">
+      <li class="cg-nav-heading">Main Navigation</li>
+
+      <li class="cg-nav-item {% if request.endpoint == 'dashboard' %}active{% endif %}">
+        <a href="{{ url_for('dashboard') }}">
+          <i class="fas fa-th-large"></i>
+          <span>Dashboard</span>
+        </a>
+      </li>
+
+      <li class="cg-nav-item {% if request.endpoint == 'add_child_route' %}active{% endif %}">
+        <a href="{{ url_for('add_child_route') }}">
+          <i class="fas fa-child"></i>
+          <span>Child Assessment</span>
+        </a>
+      </li>
+
+      <li class="cg-nav-item {% if request.endpoint == 'questionnaire' %}active{% endif %}">
+        <a href="{{ url_for('questionnaire') }}">
+          <i class="fas fa-clipboard-list"></i>
+          <span>Screening</span>
+        </a>
+      </li>
+
+      <li class="cg-nav-item {% if request.endpoint == 'result' %}active{% endif %}">
+        <a href="{% if sidebar_latest_screening_id %}{{ url_for('result', screening_id=sidebar_latest_screening_id) }}{% else %}{{ url_for('dashboard') }}{% endif %}">
+          <i class="fas fa-user-md"></i>
+          <span>Specialist Review</span>
+        </a>
+      </li>
+
+      <li class="cg-nav-item {% if request.endpoint == 'therapy_recommendations' %}active{% endif %}">
+        <a href="{% if sidebar_latest_screening_id %}{{ url_for('therapy_recommendations', assessment_id=sidebar_latest_screening_id) }}{% else %}{{ url_for('dashboard') }}{% endif %}">
+          <i class="fas fa-stethoscope"></i>
+          <span>Specialist Recommendations</span>
+        </a>
+      </li>
+
+      <li class="cg-nav-item {% if request.endpoint == 'report' %}active{% endif %}">
+        <a href="{% if sidebar_latest_screening_id %}{{ url_for('report', screening_id=sidebar_latest_screening_id) }}{% else %}{{ url_for('dashboard') }}{% endif %}">
+          <i class="fas fa-file-medical-alt"></i>
+          <span>Developmental Report</span>
+        </a>
+      </li>
+
+      <li class="cg-nav-item {% if request.endpoint == 'assessment_history' %}active{% endif %}">
+        <a href="{{ url_for('assessment_history') }}">
+          <i class="fas fa-history"></i>
+          <span>Assessment History</span>
+        </a>
+      </li>
+
+      <li class="cg-nav-heading">AI & Account</li>
+
+      <li class="cg-nav-item {% if request.endpoint == 'chatbot_page' %}active{% endif %}">
+        <a href="{{ url_for('chatbot_page') }}">
+          <i class="fas fa-robot"></i>
+          <span>AI Assistant</span>
+        </a>
+      </li>
+
+      <li class="cg-nav-item {% if request.endpoint == 'profile' %}active{% endif %}">
+        <a href="{{ url_for('profile') }}">
+          <i class="fas fa-user-circle"></i>
+          <span>My Profile</span>
+        </a>
+      </li>
+
+      <li class="cg-nav-item">
+        <a href="{{ url_for('profile') }}">
+          <i class="fas fa-cog"></i>
+          <span>Settings</span>
+        </a>
+      </li>
+    </ul>
+
+    <!-- Sidebar Footer / User & Logout -->
+    <div class="cg-sidebar-footer">
+      <div class="cg-sidebar-user">
+        <div class="cg-user-avatar">
+          {{ current_user.name[:1] | upper }}
+        </div>
+        <div class="cg-user-info">
+          <div class="cg-user-name">{{ current_user.name }}</div>
+          <div class="cg-user-role">Parent Account</div>
+        </div>
+      </div>
+      <a href="{{ url_for('logout') }}" class="cg-logout-btn">
+        <i class="fas fa-sign-out-alt"></i>
+        <span>Logout</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- B. MAIN WRAPPER (Top Header + Page Body + Footer) -->
+  <div class="cg-main-wrapper">
+    <!-- Top Dark Navy Header -->
+    <header class="cg-top-header">
+      <div class="cg-header-left">
+        <button id="cgSidebarToggle" class="cg-mobile-toggle" type="button" aria-label="Toggle Navigation">
+          <i class="fas fa-bars"></i>
+        </button>
+        <span class="cg-header-title d-none d-sm-inline">
+          <i class="fas fa-brain me-2 text-info"></i>ChildGrowth AI Healthcare Platform
+        </span>
+      </div>
+
+      <div class="cg-header-right">
+        <!-- System Online Indicator -->
+        <div class="cg-system-status">
+          <span class="cg-status-dot-pulse"></span>
+          <span>System Online</span>
+        </div>
+
+        <!-- User Dropdown -->
+        <div class="dropdown">
+          <button class="btn btn-sm btn-outline-light dropdown-toggle d-flex align-items-center gap-2 border-0 bg-transparent text-white"
+                  type="button"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false">
+            <i class="fas fa-user-circle fs-5"></i>
+            <span class="d-none d-md-inline">{{ current_user.name }}</span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+            <li><a class="dropdown-item" href="{{ url_for('profile') }}"><i class="fas fa-user me-2 text-primary"></i>My Profile</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('chatbot_page') }}"><i class="fas fa-robot me-2 text-info"></i>AI Assistant</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item text-danger" href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <!-- Flash Messages -->
+    <div class="container-fluid px-4 pt-3">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for cat, msg in messages %}
+            <div class="alert alert-{{ cat }} alert-dismissible fade show shadow-sm" role="alert">
+              <i class="fas fa-info-circle me-2"></i>{{ msg }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+    </div>
+
+    <!-- Main Page Body -->
+    <main class="cg-page-body">
+{% else %}
+<!-- ── Unauthenticated Views (Landing, Login, Register) ── -->
+<div class="d-flex flex-column min-vh-100">
+  <nav class="navbar navbar-expand-lg navbar-dark cg-public-nav py-3">
+    <div class="container">
+      <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="{{ url_for('index') }}">
+        <div class="cg-sidebar-logo" style="width: 32px; height: 32px; font-size: 1rem;">
+          <i class="fas fa-brain"></i>
+        </div>
+        <span>ChildGrowth AI</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav ms-auto align-items-center gap-2">
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('login') }}">Login</a></li>
+          <li class="nav-item">
+            <a class="cg-btn-primary py-2 px-3" href="{{ url_for('register') }}">
+              <i class="fas fa-user-plus"></i>
+              <span>Register</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Flash Messages -->
+  <div class="container mt-3">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for cat, msg in messages %}
+          <div class="alert alert-{{ cat }} alert-dismissible fade show shadow-sm" role="alert">
+            <i class="fas fa-info-circle me-2"></i>{{ msg }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  <main class="container my-5 flex-grow-1">
+{% endif %}
+
+    {% block content %}{% endblock %}
+
+{% if current_user %}
+    </main>
+  </div>
+</div>
+{% else %}
+  </main>
+</div>
+{% endif %}
+
+<!-- Bootstrap & Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/validation.js') }}"></script>
+
+<script>
+  // Mobile sidebar toggle handler
+  document.addEventListener("DOMContentLoaded", function() {
+    const toggle = document.getElementById("cgSidebarToggle");
+    const sidebar = document.getElementById("cgSidebar");
+    if (toggle && sidebar) {
+      toggle.addEventListener("click", function() {
+        sidebar.classList.toggle("show");
+      });
+      // Close sidebar when clicking outside on mobile
+      document.addEventListener("click", function(e) {
+        if (sidebar.classList.contains("show") && !sidebar.contains(e.target) && !toggle.contains(e.target)) {
+          sidebar.classList.remove("show");
+        }
+      });
+    }
+  });
+</script>
+
+{% if current_user and request.endpoint != 'chatbot_page' %}
+  {% include "components/floating_chatbot.html" %}
+  <script src="{{ url_for('static', filename='js/floating_chatbot.js') }}"></script>
+{% endif %}
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

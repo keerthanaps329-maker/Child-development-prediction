@@ -1,0 +1,607 @@
+{
+  "total_original_features": 61,
+  "total_selected_features": 37,
+  "total_removed_features": 24,
+  "selected_features": [
+    "Comprehension_Score",
+    "Vocabulary_Score",
+    "Listening_Skill_Score",
+    "Expression_Score",
+    "Speech_Clarity_Score",
+    "Social_Interaction_Score",
+    "Attention_Span_Score",
+    "Screening_Score",
+    "Coordination_Score",
+    "Fine_Motor_Skills_Score",
+    "Hand_Eye_Coordination_Score",
+    "Gross_Motor_Skills_Score",
+    "Muscle_Strength_Score",
+    "Sensory_Processing_Score",
+    "Daily_Living_Skills_Score",
+    "Peer_Interaction_Score",
+    "Group_Participation_Score",
+    "Mobility_Score",
+    "Balance_Score",
+    "Cooperation_Score",
+    "Behavioral_Regulation_Score",
+    "Emotional_Control_Score",
+    "Repetitive_Behavior_Score",
+    "Does the child interact and participate in activities with other children?",
+    "Does the child use an age-appropriate range of words when communicating?",
+    "Can the child maintain attention during an activity or conversation?",
+    "Can the child cooperate and follow instructions during activities?",
+    "Can the child express their needs, thoughts, or feelings appropriately?",
+    "Can the child perform age-appropriate daily and physical activities independently?",
+    "Does the child interact appropriately with parents, caregivers, or other people?",
+    "Does the child understand and follow simple instructions given by others?",
+    "Does the child listen and respond appropriately when spoken to?",
+    "Is the child's speech generally clear and understandable?",
+    "Age",
+    "Family_Member_with_PDD",
+    "Previous_Screening",
+    "Gender"
+  ],
+  "removed_features": [
+    "Ethnicity_White-European",
+    "Ethnicity_South Asian",
+    "Ethnicity_Hispanic",
+    "Screening_Method_Type",
+    "Born_with_Jaundice",
+    "Ethnicity_Middle Eastern",
+    "Country_of_Residence_United States",
+    "Country_of_Residence_Australia",
+    "Country_of_Residence_United Kingdom",
+    "Country_of_Residence_India",
+    "Ethnicity_Latino",
+    "Who_Completed_Test_Teacher",
+    "Ethnicity_Pasifika",
+    "Who_Completed_Test_Medical Staff",
+    "Country_of_Residence_UAE",
+    "Ethnicity_Asian",
+    "Ethnicity_Black",
+    "Who_Completed_Test_Clinician",
+    "Who_Completed_Test_Parent",
+    "Ethnicity_Turkish",
+    "Who_Completed_Test_Caregiver",
+    "Ethnicity_Others",
+    "Country_of_Residence_Canada",
+    "Country_of_Residence_New Zealand"
+  ],
+  "domain_categorization": {
+    "Demographic Information": [
+      "Age",
+      "Family_Member_with_PDD",
+      "Previous_Screening",
+      "Gender"
+    ],
+    "Behavioral Characteristics": [
+      "Sensory_Processing_Score",
+      "Peer_Interaction_Score",
+      "Group_Participation_Score",
+      "Cooperation_Score",
+      "Behavioral_Regulation_Score",
+      "Emotional_Control_Score",
+      "Repetitive_Behavior_Score"
+    ],
+    "Development Indicators": [
+      "Coordination_Score",
+      "Fine_Motor_Skills_Score",
+      "Hand_Eye_Coordination_Score",
+      "Gross_Motor_Skills_Score",
+      "Muscle_Strength_Score",
+      "Daily_Living_Skills_Score",
+      "Mobility_Score",
+      "Balance_Score"
+    ],
+    "Questionnaire Responses & Screening Scores": [
+      "Comprehension_Score",
+      "Vocabulary_Score",
+      "Listening_Skill_Score",
+      "Expression_Score",
+      "Speech_Clarity_Score",
+      "Social_Interaction_Score",
+      "Attention_Span_Score",
+      "Screening_Score",
+      "Does the child interact and participate in activities with other children?",
+      "Does the child use an age-appropriate range of words when communicating?",
+      "Can the child maintain attention during an activity or conversation?",
+      "Can the child cooperate and follow instructions during activities?",
+      "Can the child express their needs, thoughts, or feelings appropriately?",
+      "Can the child perform age-appropriate daily and physical activities independently?",
+      "Does the child interact appropriately with parents, caregivers, or other people?",
+      "Does the child understand and follow simple instructions given by others?",
+      "Does the child listen and respond appropriately when spoken to?",
+      "Is the child's speech generally clear and understandable?"
+    ]
+  },
+  "feature_rankings": [
+    {
+      "Rank": 1,
+      "Feature": "Comprehension_Score",
+      "RF_Importance": 0.04654216834564852,
+      "Mutual_Info": 0.08861991246766276,
+      "Abs_Corr": 0.4138424703676816,
+      "Composite_Score": 0.9777504457679681
+    },
+    {
+      "Rank": 2,
+      "Feature": "Vocabulary_Score",
+      "RF_Importance": 0.04873887991926685,
+      "Mutual_Info": 0.08237770126305466,
+      "Abs_Corr": 0.39902390446588654,
+      "Composite_Score": 0.9579921268692345
+    },
+    {
+      "Rank": 3,
+      "Feature": "Listening_Skill_Score",
+      "RF_Importance": 0.04838542900286659,
+      "Mutual_Info": 0.07966481244594159,
+      "Abs_Corr": 0.392638933175413,
+      "Composite_Score": 0.9401058233077143
+    },
+    {
+      "Rank": 4,
+      "Feature": "Expression_Score",
+      "RF_Importance": 0.04364824321907625,
+      "Mutual_Info": 0.08602339567465278,
+      "Abs_Corr": 0.39585667997287477,
+      "Composite_Score": 0.9327851621480648
+    },
+    {
+      "Rank": 5,
+      "Feature": "Speech_Clarity_Score",
+      "RF_Importance": 0.04965712315951659,
+      "Mutual_Info": 0.07182924854357098,
+      "Abs_Corr": 0.39543929889667007,
+      "Composite_Score": 0.9219787486307314
+    },
+    {
+      "Rank": 6,
+      "Feature": "Social_Interaction_Score",
+      "RF_Importance": 0.03649878034007144,
+      "Mutual_Info": 0.07943723580450812,
+      "Abs_Corr": 0.3868358789056482,
+      "Composite_Score": 0.8496582426579337
+    },
+    {
+      "Rank": 7,
+      "Feature": "Attention_Span_Score",
+      "RF_Importance": 0.036867011108342396,
+      "Mutual_Info": 0.06780752659643619,
+      "Abs_Corr": 0.3981958136215165,
+      "Composite_Score": 0.8177206517626923
+    },
+    {
+      "Rank": 8,
+      "Feature": "Screening_Score",
+      "RF_Importance": 0.031100286197911785,
+      "Mutual_Info": 0.06254004029536553,
+      "Abs_Corr": 0.3609419770867304,
+      "Composite_Score": 0.7266251924834521
+    },
+    {
+      "Rank": 9,
+      "Feature": "Coordination_Score",
+      "RF_Importance": 0.028970259316478623,
+      "Mutual_Info": 0.06540380898731635,
+      "Abs_Corr": 0.3294431907426899,
+      "Composite_Score": 0.6967393981325146
+    },
+    {
+      "Rank": 10,
+      "Feature": "Fine_Motor_Skills_Score",
+      "RF_Importance": 0.028729664551721264,
+      "Mutual_Info": 0.06409475033780754,
+      "Abs_Corr": 0.3325247850352281,
+      "Composite_Score": 0.6925861603101179
+    },
+    {
+      "Rank": 11,
+      "Feature": "Hand_Eye_Coordination_Score",
+      "RF_Importance": 0.03209829429960422,
+      "Mutual_Info": 0.05093608109631198,
+      "Abs_Corr": 0.32669601768327433,
+      "Composite_Score": 0.6624447044124467
+    },
+    {
+      "Rank": 12,
+      "Feature": "Gross_Motor_Skills_Score",
+      "RF_Importance": 0.03130873149114746,
+      "Mutual_Info": 0.05192292654802211,
+      "Abs_Corr": 0.3256117232851406,
+      "Composite_Score": 0.6596410656100632
+    },
+    {
+      "Rank": 13,
+      "Feature": "Muscle_Strength_Score",
+      "RF_Importance": 0.026770115517467944,
+      "Mutual_Info": 0.06366206727323886,
+      "Abs_Corr": 0.3099202094078453,
+      "Composite_Score": 0.6587031383344062
+    },
+    {
+      "Rank": 14,
+      "Feature": "Sensory_Processing_Score",
+      "RF_Importance": 0.02949023525276699,
+      "Mutual_Info": 0.05444874419791135,
+      "Abs_Corr": 0.30702588527958197,
+      "Composite_Score": 0.6411397422672115
+    },
+    {
+      "Rank": 15,
+      "Feature": "Daily_Living_Skills_Score",
+      "RF_Importance": 0.02472133228655545,
+      "Mutual_Info": 0.04969798467341868,
+      "Abs_Corr": 0.3183035720900637,
+      "Composite_Score": 0.5983164628675871
+    },
+    {
+      "Rank": 16,
+      "Feature": "Peer_Interaction_Score",
+      "RF_Importance": 0.026375215262520502,
+      "Mutual_Info": 0.047833179055911224,
+      "Abs_Corr": 0.3118291936798595,
+      "Composite_Score": 0.5978859254958613
+    },
+    {
+      "Rank": 17,
+      "Feature": "Group_Participation_Score",
+      "RF_Importance": 0.02636373228954915,
+      "Mutual_Info": 0.046177000944279234,
+      "Abs_Corr": 0.31044779998277583,
+      "Composite_Score": 0.5904585663215656
+    },
+    {
+      "Rank": 18,
+      "Feature": "Mobility_Score",
+      "RF_Importance": 0.027191958633444067,
+      "Mutual_Info": 0.0414386942105176,
+      "Abs_Corr": 0.31186895756558886,
+      "Composite_Score": 0.5796997942655332
+    },
+    {
+      "Rank": 19,
+      "Feature": "Balance_Score",
+      "RF_Importance": 0.0259080091769774,
+      "Mutual_Info": 0.04484278569270206,
+      "Abs_Corr": 0.30162639819248455,
+      "Composite_Score": 0.5750594434061284
+    },
+    {
+      "Rank": 20,
+      "Feature": "Cooperation_Score",
+      "RF_Importance": 0.02611652413715921,
+      "Mutual_Info": 0.045693928605086365,
+      "Abs_Corr": 0.2936791036210413,
+      "Composite_Score": 0.5733308781858425
+    },
+    {
+      "Rank": 21,
+      "Feature": "Behavioral_Regulation_Score",
+      "RF_Importance": 0.026378876322538575,
+      "Mutual_Info": 0.038590389200369835,
+      "Abs_Corr": 0.31333001421312673,
+      "Composite_Score": 0.5643587004695877
+    },
+    {
+      "Rank": 22,
+      "Feature": "Emotional_Control_Score",
+      "RF_Importance": 0.024157114770650186,
+      "Mutual_Info": 0.039957895482277905,
+      "Abs_Corr": 0.3067589353378448,
+      "Composite_Score": 0.548324990620201
+    },
+    {
+      "Rank": 23,
+      "Feature": "Repetitive_Behavior_Score",
+      "RF_Importance": 0.028055158466742353,
+      "Mutual_Info": 0.037418357118527146,
+      "Abs_Corr": 0.27247088259854785,
+      "Composite_Score": 0.5389196754366585
+    },
+    {
+      "Rank": 24,
+      "Feature": "Does the child interact and participate in activities with other children?",
+      "RF_Importance": 0.0067688248750037705,
+      "Mutual_Info": 0.02771377103050221,
+      "Abs_Corr": 0.19168547642575143,
+      "Composite_Score": 0.28511825162978194
+    },
+    {
+      "Rank": 25,
+      "Feature": "Does the child use an age-appropriate range of words when communicating?",
+      "RF_Importance": 0.007425114289865472,
+      "Mutual_Info": 0.026131344168929038,
+      "Abs_Corr": 0.1801194533444396,
+      "Composite_Score": 0.27451144634017566
+    },
+    {
+      "Rank": 26,
+      "Feature": "Can the child maintain attention during an activity or conversation?",
+      "RF_Importance": 0.007266464403847836,
+      "Mutual_Info": 0.025527790070426937,
+      "Abs_Corr": 0.18053054835623122,
+      "Composite_Score": 0.2714401034651925
+    },
+    {
+      "Rank": 27,
+      "Feature": "Can the child cooperate and follow instructions during activities?",
+      "RF_Importance": 0.008359376163298167,
+      "Mutual_Info": 0.01701677059387019,
+      "Abs_Corr": 0.1968780382419497,
+      "Composite_Score": 0.2604380549203191
+    },
+    {
+      "Rank": 28,
+      "Feature": "Can the child express their needs, thoughts, or feelings appropriately?",
+      "RF_Importance": 0.00793976957238239,
+      "Mutual_Info": 0.019140155540003922,
+      "Abs_Corr": 0.18264302702773727,
+      "Composite_Score": 0.25392942026032905
+    },
+    {
+      "Rank": 29,
+      "Feature": "Can the child perform age-appropriate daily and physical activities independently?",
+      "RF_Importance": 0.007320026242980386,
+      "Mutual_Info": 0.01933309773517311,
+      "Abs_Corr": 0.18352335080692753,
+      "Composite_Score": 0.2509395170230007
+    },
+    {
+      "Rank": 30,
+      "Feature": "Does the child interact appropriately with parents, caregivers, or other people?",
+      "RF_Importance": 0.008069312874390009,
+      "Mutual_Info": 0.0152594873886851,
+      "Abs_Corr": 0.19338500386384228,
+      "Composite_Score": 0.24893487580960935
+    },
+    {
+      "Rank": 31,
+      "Feature": "Does the child understand and follow simple instructions given by others?",
+      "RF_Importance": 0.007000579948831186,
+      "Mutual_Info": 0.01598612746521888,
+      "Abs_Corr": 0.1847831147750967,
+      "Composite_Score": 0.23708611074915575
+    },
+    {
+      "Rank": 32,
+      "Feature": "Does the child listen and respond appropriately when spoken to?",
+      "RF_Importance": 0.007098832806464458,
+      "Mutual_Info": 0.011697213484210378,
+      "Abs_Corr": 0.19408702916051407,
+      "Composite_Score": 0.2291709016892364
+    },
+    {
+      "Rank": 33,
+      "Feature": "Is the child's speech generally clear and understandable?",
+      "RF_Importance": 0.006390781256010266,
+      "Mutual_Info": 0.01113260718638287,
+      "Abs_Corr": 0.15501377779176215,
+      "Composite_Score": 0.19042832003928756
+    },
+    {
+      "Rank": 34,
+      "Feature": "Age",
+      "RF_Importance": 0.026139387885330573,
+      "Mutual_Info": 0.0005462692468942709,
+      "Abs_Corr": 0.029505772336087602,
+      "Composite_Score": 0.19029072968350572
+    },
+    {
+      "Rank": 35,
+      "Feature": "Family_Member_with_PDD",
+      "RF_Importance": 0.006813719423452586,
+      "Mutual_Info": 0.0102005470835973,
+      "Abs_Corr": 0.1169728339814576,
+      "Composite_Score": 0.1592159035239611
+    },
+    {
+      "Rank": 36,
+      "Feature": "Previous_Screening",
+      "RF_Importance": 0.008091461848022542,
+      "Mutual_Info": 0.0,
+      "Abs_Corr": 0.0614893687905973,
+      "Composite_Score": 0.08515769127584956
+    },
+    {
+      "Rank": 37,
+      "Feature": "Gender",
+      "RF_Importance": 0.008666515082793296,
+      "Mutual_Info": 0.010216691832667824,
+      "Abs_Corr": 0.00812281187495272,
+      "Composite_Score": 0.0845872624302526
+    },
+    {
+      "Rank": 38,
+      "Feature": "Ethnicity_White-European",
+      "RF_Importance": 0.0053209358645566526,
+      "Mutual_Info": 0.013299133028510823,
+      "Abs_Corr": 0.01723267930488827,
+      "Composite_Score": 0.07964312932155256
+    },
+    {
+      "Rank": 39,
+      "Feature": "Ethnicity_South Asian",
+      "RF_Importance": 0.004693004926710123,
+      "Mutual_Info": 0.015775460105875494,
+      "Abs_Corr": 0.008209160683215007,
+      "Composite_Score": 0.07718360243049582
+    },
+    {
+      "Rank": 40,
+      "Feature": "Ethnicity_Hispanic",
+      "RF_Importance": 0.004415433625698382,
+      "Mutual_Info": 0.010096213860075753,
+      "Abs_Corr": 0.019533716647368433,
+      "Composite_Score": 0.06298655153491413
+    },
+    {
+      "Rank": 41,
+      "Feature": "Screening_Method_Type",
+      "RF_Importance": 0.005992312633594204,
+      "Mutual_Info": 0.006073897281880347,
+      "Abs_Corr": 0.021684494086227253,
+      "Composite_Score": 0.060857731405810474
+    },
+    {
+      "Rank": 42,
+      "Feature": "Born_with_Jaundice",
+      "RF_Importance": 0.0062983862034368425,
+      "Mutual_Info": 0.0012509368123116982,
+      "Abs_Corr": 0.03993303705328664,
+      "Composite_Score": 0.05964321413274687
+    },
+    {
+      "Rank": 43,
+      "Feature": "Ethnicity_Middle Eastern",
+      "RF_Importance": 0.004816588865764422,
+      "Mutual_Info": 0.006140557148772485,
+      "Abs_Corr": 0.028650503811126556,
+      "Composite_Score": 0.05833727489957732
+    },
+    {
+      "Rank": 44,
+      "Feature": "Country_of_Residence_United States",
+      "RF_Importance": 0.006738235541700932,
+      "Mutual_Info": 0.003740742112754658,
+      "Abs_Corr": 0.02220508434625271,
+      "Composite_Score": 0.05783034164927641
+    },
+    {
+      "Rank": 45,
+      "Feature": "Country_of_Residence_Australia",
+      "RF_Importance": 0.003945047517412103,
+      "Mutual_Info": 0.00821781674453681,
+      "Abs_Corr": 0.018461936154103308,
+      "Composite_Score": 0.05169557031483133
+    },
+    {
+      "Rank": 46,
+      "Feature": "Country_of_Residence_United Kingdom",
+      "RF_Importance": 0.005933701899389301,
+      "Mutual_Info": 0.005838396039895111,
+      "Abs_Corr": 0.009784437101685042,
+      "Composite_Score": 0.04994101062333498
+    },
+    {
+      "Rank": 47,
+      "Feature": "Country_of_Residence_India",
+      "RF_Importance": 0.007353499760662634,
+      "Mutual_Info": 0.0031730394329796408,
+      "Abs_Corr": 0.008197521552139474,
+      "Composite_Score": 0.04877511357756966
+    },
+    {
+      "Rank": 48,
+      "Feature": "Ethnicity_Latino",
+      "RF_Importance": 0.004617153704891262,
+      "Mutual_Info": 0.0025723522075074,
+      "Abs_Corr": 0.03016510377886697,
+      "Composite_Score": 0.04471478182939146
+    },
+    {
+      "Rank": 49,
+      "Feature": "Who_Completed_Test_Teacher",
+      "RF_Importance": 0.004416368448441144,
+      "Mutual_Info": 0.005992095179191637,
+      "Abs_Corr": 0.010735378817595067,
+      "Composite_Score": 0.0404492183034037
+    },
+    {
+      "Rank": 50,
+      "Feature": "Ethnicity_Pasifika",
+      "RF_Importance": 0.005059481541756715,
+      "Mutual_Info": 0.004895082955723717,
+      "Abs_Corr": 0.009707843533709288,
+      "Composite_Score": 0.04008658485950901
+    },
+    {
+      "Rank": 51,
+      "Feature": "Who_Completed_Test_Medical Staff",
+      "RF_Importance": 0.00524795253363321,
+      "Mutual_Info": 0.003261733960800983,
+      "Abs_Corr": 0.011143507239631057,
+      "Composite_Score": 0.03644880608510025
+    },
+    {
+      "Rank": 52,
+      "Feature": "Country_of_Residence_UAE",
+      "RF_Importance": 0.004693968426569756,
+      "Mutual_Info": 0.0,
+      "Abs_Corr": 0.030760732337267897,
+      "Composite_Score": 0.0360689750471186
+    },
+    {
+      "Rank": 53,
+      "Feature": "Ethnicity_Asian",
+      "RF_Importance": 0.004478196664595754,
+      "Mutual_Info": 0.0,
+      "Abs_Corr": 0.029374431465997924,
+      "Composite_Score": 0.03340797288312251
+    },
+    {
+      "Rank": 54,
+      "Feature": "Ethnicity_Black",
+      "RF_Importance": 0.004438455449965825,
+      "Mutual_Info": 0.003946764368126354,
+      "Abs_Corr": 0.008744844558871857,
+      "Composite_Score": 0.031305858447293035
+    },
+    {
+      "Rank": 55,
+      "Feature": "Who_Completed_Test_Clinician",
+      "RF_Importance": 0.005092264988841897,
+      "Mutual_Info": 0.0,
+      "Abs_Corr": 0.020500389592472728,
+      "Composite_Score": 0.030626148204155084
+    },
+    {
+      "Rank": 56,
+      "Feature": "Who_Completed_Test_Parent",
+      "RF_Importance": 0.007036183171662314,
+      "Mutual_Info": 0.0,
+      "Abs_Corr": 0.0011732704648392178,
+      "Composite_Score": 0.02889973081106377
+    },
+    {
+      "Rank": 57,
+      "Feature": "Ethnicity_Turkish",
+      "RF_Importance": 0.005292245638479551,
+      "Mutual_Info": 0.0,
+      "Abs_Corr": 0.015027371259374889,
+      "Composite_Score": 0.02763374578346262
+    },
+    {
+      "Rank": 58,
+      "Feature": "Who_Completed_Test_Caregiver",
+      "RF_Importance": 0.005816204233440263,
+      "Mutual_Info": 0.0,
+      "Abs_Corr": 0.0016266311592502982,
+      "Composite_Score": 0.02055184558217204
+    },
+    {
+      "Rank": 59,
+      "Feature": "Ethnicity_Others",
+      "RF_Importance": 0.0048577384819656995,
+      "Mutual_Info": 0.0,
+      "Abs_Corr": 0.005642260067157463,
+      "Composite_Score": 0.016949321671753625
+    },
+    {
+      "Rank": 60,
+      "Feature": "Country_of_Residence_Canada",
+      "RF_Importance": 0.002990198489424782,
+      "Mutual_Info": 0.00029278750249517316,
+      "Abs_Corr": 0.011561390100637808,
+      "Composite_Score": 0.009492283884582219
+    },
+    {
+      "Rank": 61,
+      "Feature": "Country_of_Residence_New Zealand",
+      "RF_Importance": 0.0030331316467094326,
+      "Mutual_Info": 0.0,
+      "Abs_Corr": 0.009052266196836004,
+      "Composite_Score": 0.006670918451637757
+    }
+  ]
+}

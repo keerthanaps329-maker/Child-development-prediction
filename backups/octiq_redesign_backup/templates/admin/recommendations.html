@@ -1,0 +1,95 @@
+{% extends "admin/base.html" %}
+{% block title %}Therapy Recommendations Oversight — Admin Portal{% endblock %}
+{% block page_title %}AI Therapy Recommendations Oversight{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h4 class="fw-bold text-dark mb-0"><i class="fas fa-stethoscope me-2 text-teal"></i>Therapy Recommendation Governance</h4>
+    <p class="text-muted small mb-0">Review clinical suitability, recommendation ranking, and validation status across all child assessments.</p>
+  </div>
+  <div class="d-flex align-items-center gap-2">
+    <a href="{{ url_for('admin_recommendations', include_test=1 if not include_test else 0) }}"
+       class="btn btn-sm {% if include_test %}btn-warning text-dark{% else %}btn-outline-secondary{% endif %} shadow-sm">
+      <i class="fas fa-filter me-1"></i>{% if include_test %}Showing All (Inc. Test Data){% else %}Showing Genuine Only{% endif %}
+    </a>
+  </div>
+</div>
+
+<!-- CLINICAL SUMMARY TABLE -->
+<div class="admin-card border-0 shadow-sm mb-4">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th style="width: 5%">Rank</th>
+          <th style="width: 15%">Child & Guardian</th>
+          <th style="width: 15%">Assessment Status</th>
+          <th style="width: 20%">Recommended Therapy</th>
+          <th style="width: 25%">Clinical Focus & Rationale</th>
+          <th style="width: 10%">Review Status</th>
+          <th style="width: 10%" class="text-center">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if recommendations %}
+        {% for rec in recommendations %}
+        <tr>
+          <td class="fw-bold text-primary">#{{ rec.recommendation_rank }}</td>
+          <td>
+            <div class="fw-bold text-dark">{{ rec.child_name }}</div>
+            <small class="text-muted">{{ rec.child_age }} yrs • {{ rec.parent_name }}</small>
+          </td>
+          <td>
+            <span class="badge {% if rec.prediction == 'Delayed' %}bg-danger{% else %}bg-success{% endif %}">
+              {{ rec.prediction }}
+            </span>
+            <small class="d-block text-muted">Assessment #{{ rec.assessment_id }}</small>
+          </td>
+          <td>
+            <strong class="text-dark d-block">{{ rec.therapy_category }}</strong>
+            <small class="text-secondary"><i class="fas fa-user-md me-1 text-teal"></i>{{ rec.professional_to_consult }}</small>
+          </td>
+          <td>
+            <small class="text-secondary d-block">{{ rec.recommendation_reason[:150] }}...</small>
+          </td>
+          <td>
+            <span class="badge {% if rec.professional_review_status == 'Approved' %}bg-success{% elif rec.professional_review_status == 'Flagged' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+              {{ rec.professional_review_status }}
+            </span>
+          </td>
+          <td class="text-center">
+            <div class="d-flex justify-content-center gap-1">
+              <a href="{{ url_for('therapy_recommendations', assessment_id=rec.assessment_id) }}" class="btn btn-sm btn-outline-primary" title="View Full Report">
+                <i class="fas fa-eye"></i>
+              </a>
+              <form method="POST" action="{{ url_for('admin_update_recommendation_status', rec_id=rec.recommendation_id) }}" class="d-inline">
+                {% if rec.professional_review_status != 'Approved' %}
+                <input type="hidden" name="status" value="Approved">
+                <button type="submit" class="btn btn-sm btn-outline-success" title="Mark Approved">
+                  <i class="fas fa-check"></i>
+                </button>
+                {% else %}
+                <input type="hidden" name="status" value="Pending Review">
+                <button type="submit" class="btn btn-sm btn-outline-warning" title="Reset to Pending">
+                  <i class="fas fa-undo"></i>
+                </button>
+                {% endif %}
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+        {% else %}
+        <tr>
+          <td colspan="7" class="text-center py-5 text-muted">
+            <i class="fas fa-stethoscope fa-3x mb-3 opacity-25"></i>
+            <p class="mb-0">No therapy recommendations recorded yet.</p>
+          </td>
+        </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

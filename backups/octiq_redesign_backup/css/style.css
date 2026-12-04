@@ -1,0 +1,100 @@
+/*
+ * style.css
+ * Healthcare & Clinical Decision Support Theme
+ * Child Development AI
+ */
+
+:root {
+  --primary-color: #1e40af;
+  --primary-hover: #1d4ed8;
+  --secondary-color: #0f766e;
+  --bg-light: #f8fafc;
+  --card-border: #e2e8f0;
+  --text-dark: #1e293b;
+  --text-muted: #64748b;
+  --success-color: #16a34a;
+  --danger-color: #dc2626;
+  --warning-color: #d97706;
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-light);
+  color: var(--text-dark);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+}
+
+/* ── Navbar ── */
+.bg-primary-custom {
+  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.navbar-brand {
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+}
+
+/* ── Cards & Containers ── */
+.card {
+  border-radius: 0.75rem;
+  border-color: var(--card-border);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.stat-card {
+  background: #ffffff;
+  border-radius: 0.75rem;
+  border: 1px solid var(--card-border);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 15px -3px rgba(0,0,0,0.08);
+}
+
+.auth-card {
+  border-radius: 1rem;
+}
+
+/* ── Range Sliders ── */
+.form-range::-webkit-slider-thumb {
+  background: var(--primary-color);
+}
+.form-range::-moz-range-thumb {
+  background: var(--primary-color);
+}
+
+/* ── Progress & Badges ── */
+.progress {
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+/* ── Footer ── */
+.footer-custom {
+  background-color: #ffffff;
+  border-top: 1px solid var(--card-border);
+}
+
+/* ── Print Styles for Report ── */
+@media print {
+  .d-print-none, nav, footer, .btn {
+    display: none !important;
+  }
+  body {
+    background-color: #ffffff;
+  }
+  .printable-card {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+}

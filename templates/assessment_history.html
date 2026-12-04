@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+{% block title %}Assessment History — Child Development AI{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-11">
+
+    <!-- Page Header -->
+    <div class="d-flex align-items-center mb-4">
+      <div>
+        <h2 class="fw-bold mb-1 text-dark">
+          <i class="fas fa-history me-2 text-primary"></i>Assessment History
+        </h2>
+        <p class="text-muted mb-0">Complete record of all screening assessments across your children.</p>
+      </div>
+    </div>
+
+    {% if not all_screenings %}
+    <!-- Empty State -->
+    <div class="card shadow-sm border-0 text-center py-5">
+      <div class="card-body">
+        <i class="fas fa-clipboard-list fa-4x text-muted mb-3"></i>
+        <h5 class="text-muted">No assessments found</h5>
+        <p class="text-secondary small">Complete a screening questionnaire to see assessment history here.</p>
+        <a href="{{ url_for('questionnaire') }}" class="btn btn-primary mt-2">
+          <i class="fas fa-clipboard-list me-1"></i>Start Screening
+        </a>
+      </div>
+    </div>
+
+    {% else %}
+
+    <!-- Summary Stats -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm text-center p-3">
+          <div class="fs-2 fw-bold text-primary">{{ all_screenings | length }}</div>
+          <div class="small text-muted">Total Assessments</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm text-center p-3">
+          <div class="fs-2 fw-bold text-success">
+            {{ all_screenings | selectattr('prediction', 'equalto', 'Normal') | list | length }}
+          </div>
+          <div class="small text-muted">Normal Results</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm text-center p-3">
+          <div class="fs-2 fw-bold text-danger">
+            {{ all_screenings | selectattr('prediction', 'equalto', 'Delayed') | list | length }}
+          </div>
+          <div class="small text-muted">Delayed Results</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="card border-0 shadow-sm text-center p-3">
+          <div class="fs-2 fw-bold text-info">{{ children | length }}</div>
+          <div class="small text-muted">Children Registered</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body py-3">
+        <div class="row g-2 align-items-center">
+          <div class="col-md-4">
+            <select id="filterChild" class="form-select form-select-sm" onchange="filterTable()">
+              <option value="">All Children</option>
+              {% for child in children %}
+              <option value="{{ child.id }}">{{ child.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-4">
+            <select id="filterResult" class="form-select form-select-sm" onchange="filterTable()">
+              <option value="">All Results</option>
+              <option value="Normal">Normal</option>
+              <option value="Delayed">Delayed</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <input type="text" id="filterSearch" class="form-control form-control-sm"
+              placeholder="Search by name or date..." oninput="filterTable()">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Assessment Table -->
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0" id="historyTable">
+            <thead class="table-light">
+              <tr>
+                <th class="ps-4">#</th>
+                <th>Child</th>
+                <th>Age</th>
+                <th>Gender</th>
+                <th>Date</th>
+                <th>Score</th>
+                <th>Result</th>
+                <th>Confidence</th>
+                <th class="text-center pe-4">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody">
+              {% for s in all_screenings %}
+              <tr data-child-id="{{ s.child.id }}" data-result="{{ s.prediction }}"
+                  data-search="{{ s.child.name | lower }} {{ s.screened_at[:10] }}">
+                <td class="ps-4 text-muted small">{{ loop.index }}</td>
+                <td>
+                  <div class="fw-semibold text-dark">{{ s.child.name }}</div>
+                </td>
+                <td class="text-muted small">{{ s.child.age }} yrs</td>
+                <td class="text-muted small">{{ s.child.gender }}</td>
+                <td class="text-muted small">{{ s.screened_at[:16] if s.screened_at else '—' }}</td>
+                <td>
+                  <span class="fw-bold text-primary">{{ s.screening_score or '—' }} / 10</span>
+                </td>
+                <td>
+                  {% if s.prediction == 'Normal' %}
+                    <span class="badge bg-success px-3 py-1">Normal</span>
+                  {% elif s.prediction == 'Delayed' %}
+                    <span class="badge bg-danger px-3 py-1">Delayed</span>
+                  {% else %}
+                    <span class="badge bg-secondary px-3 py-1">—</span>
+                  {% endif %}
+                </td>
+                <td>
+                  {% if s.probability_normal is not none %}
+                    <div class="d-flex align-items-center gap-2">
+                      <div class="progress flex-grow-1" style="height:6px; min-width:60px;">
+                        {% set pct = (s.probability_normal * 100) | round | int %}
+                        <div class="progress-bar bg-success" style="width:{{ pct }}%"></div>
+                      </div>
+                      <small class="text-muted">{{ pct }}%</small>
+                    </div>
+                  {% else %}
+                    <span class="text-muted small">—</span>
+                  {% endif %}
+                </td>
+                <td class="text-center pe-4">
+                  <div class="d-flex gap-1 justify-content-center">
+                    <a href="{{ url_for('result', screening_id=s.id) }}"
+                       class="btn btn-sm btn-outline-primary" title="View Result">
+                      <i class="fas fa-eye"></i>
+                    </a>
+                    <a href="{{ url_for('therapy_recommendations', assessment_id=s.id) }}"
+                       class="btn btn-sm btn-outline-teal" title="Recommendations"
+                       style="color:#11B9B0; border-color:#11B9B0;">
+                      <i class="fas fa-stethoscope"></i>
+                    </a>
+                    <a href="{{ url_for('report', screening_id=s.id) }}"
+                       class="btn btn-sm btn-outline-danger" title="Report">
+                      <i class="fas fa-file-pdf"></i>
+                    </a>
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- No results message (shown by JS filter) -->
+    <div id="noResults" class="text-center py-4 d-none">
+      <i class="fas fa-search fa-2x text-muted mb-2"></i>
+      <p class="text-muted">No assessments match your filter.</p>
+    </div>
+
+    {% endif %}
+  </div>
+</div>
+
+<script>
+function filterTable() {
+  const childFilter  = document.getElementById('filterChild').value;
+  const resultFilter = document.getElementById('filterResult').value;
+  const searchFilter = document.getElementById('filterSearch').value.toLowerCase();
+  const rows         = document.querySelectorAll('#historyTableBody tr');
+  let visible = 0;
+  rows.forEach(row => {
+    const matchChild  = !childFilter  || row.dataset.childId === childFilter;
+    const matchResult = !resultFilter || row.dataset.result === resultFilter;
+    const matchSearch = !searchFilter || row.dataset.search.includes(searchFilter);
+    if (matchChild && matchResult && matchSearch) {
+      row.style.display = '';
+      visible++;
+    } else {
+      row.style.display = 'none';
+    }
+  });
+  document.getElementById('noResults').classList.toggle('d-none', visible > 0);
+}
+</script>
+{% endblock %}

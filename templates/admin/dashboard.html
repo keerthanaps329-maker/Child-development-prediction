@@ -1,0 +1,360 @@
+{% extends "admin/base.html" %}
+{% block title %}Admin Dashboard — Child Development AI{% endblock %}
+{% block page_title %}Executive Healthcare Dashboard{% endblock %}
+
+{% block content %}
+<!-- FILTER INDICATOR BANNER -->
+<div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+  <div class="d-flex align-items-center gap-2">
+    <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2">
+      <i class="fas fa-shield-alt me-1"></i>Metrics Computed Exclusively from Genuine Parent Accounts
+    </span>
+    {% if include_test %}
+      <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2 py-1">
+        Including Test Fixtures
+      </span>
+    {% endif %}
+  </div>
+  <div class="small text-muted">
+    <i class="fas fa-database me-1"></i>Verified SQLite Relational Records
+  </div>
+</div>
+
+<!-- SUMMARY CARDS -->
+<div class="row g-3 mb-4">
+  <!-- Total Registered Parents -->
+  <div class="col-xl col-md-4 col-sm-6">
+    <div class="admin-stat-card card-blue h-100">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <div class="admin-stat-label">Registered Parents</div>
+          <div class="admin-stat-number">{{ stats.total_parents }}</div>
+        </div>
+        <div class="admin-stat-icon icon-blue">
+          <i class="fas fa-users"></i>
+        </div>
+      </div>
+      <div class="mt-2 small text-muted">
+        <a href="{{ url_for('admin_parents') }}" class="text-decoration-none text-primary fw-semibold">
+          Manage Parents <i class="fas fa-arrow-right ms-1"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Total Registered Children -->
+  <div class="col-xl col-md-4 col-sm-6">
+    <div class="admin-stat-card card-teal h-100">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <div class="admin-stat-label">Child Profiles</div>
+          <div class="admin-stat-number">{{ stats.total_children }}</div>
+        </div>
+        <div class="admin-stat-icon icon-teal">
+          <i class="fas fa-child"></i>
+        </div>
+      </div>
+      <div class="mt-2 small text-muted">
+        <a href="{{ url_for('admin_children') }}" class="text-decoration-none text-teal fw-semibold" style="color:#0d9488;">
+          View Children <i class="fas fa-arrow-right ms-1"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Total Assessments -->
+  <div class="col-xl col-md-4 col-sm-6">
+    <div class="admin-stat-card card-indigo h-100">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <div class="admin-stat-label">Total Screenings</div>
+          <div class="admin-stat-number">{{ stats.total_assessments }}</div>
+        </div>
+        <div class="admin-stat-icon icon-indigo">
+          <i class="fas fa-notes-medical"></i>
+        </div>
+      </div>
+      <div class="mt-2 small text-muted">
+        <a href="{{ url_for('admin_assessments') }}" class="text-decoration-none text-indigo fw-semibold" style="color:#4f46e5;">
+          All Records <i class="fas fa-arrow-right ms-1"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Total Normal Predictions -->
+  <div class="col-xl col-md-6 col-sm-6">
+    <div class="admin-stat-card card-green h-100">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <div class="admin-stat-label">Normal Development</div>
+          <div class="admin-stat-number text-success">{{ stats.total_normal }}</div>
+        </div>
+        <div class="admin-stat-icon icon-green">
+          <i class="fas fa-check-circle"></i>
+        </div>
+      </div>
+      <div class="mt-2 small text-muted">
+        {% if stats.total_assessments > 0 %}
+          {{ "%.1f"|format((stats.total_normal / stats.total_assessments) * 100) }}% of total screenings
+        {% else %}
+          0% of screenings
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Total Delayed Predictions -->
+  <div class="col-xl col-md-6 col-sm-6">
+    <div class="admin-stat-card card-red h-100">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <div class="admin-stat-label">Delayed Indicators</div>
+          <div class="admin-stat-number text-danger">{{ stats.total_delayed }}</div>
+        </div>
+        <div class="admin-stat-icon icon-red">
+          <i class="fas fa-exclamation-triangle"></i>
+        </div>
+      </div>
+      <div class="mt-2 small text-muted">
+        {% if stats.total_assessments > 0 %}
+          {{ "%.1f"|format((stats.total_delayed / stats.total_assessments) * 100) }}% of total screenings
+        {% else %}
+          0% of screenings
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CHARTS SECTION (2x2 Grid) -->
+<div class="row g-4 mb-4">
+  <!-- Prediction Distribution Chart (Doughnut) -->
+  <div class="col-lg-4">
+    <div class="admin-card h-100">
+      <div class="admin-card-header">
+        <h3 class="admin-card-title"><i class="fas fa-chart-pie me-2 text-primary"></i>Prediction Distribution</h3>
+        <span class="badge bg-light text-secondary border">Overall</span>
+      </div>
+      <div class="card-body p-3 d-flex flex-column align-items-center justify-content-center">
+        <div style="width: 100%; max-width: 260px; height: 240px;">
+          <canvas id="predictionChart"></canvas>
+        </div>
+        <div class="d-flex justify-content-around w-100 mt-3 pt-3 border-top text-center">
+          <div>
+            <div class="small text-muted">Normal</div>
+            <span class="badge-normal fs-6">{{ stats.total_normal }}</span>
+          </div>
+          <div>
+            <div class="small text-muted">Delayed</div>
+            <span class="badge-delayed fs-6">{{ stats.total_delayed }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Child Age Distribution Chart (Bar) -->
+  <div class="col-lg-4">
+    <div class="admin-card h-100">
+      <div class="admin-card-header">
+        <h3 class="admin-card-title"><i class="fas fa-chart-bar me-2 text-teal" style="color:#0d9488;"></i>Child Age Distribution</h3>
+        <span class="badge bg-light text-secondary border">Age Brackets</span>
+      </div>
+      <div class="card-body p-3">
+        <div style="height: 260px;">
+          <canvas id="ageDistributionChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Parent Registration Statistics (Line) -->
+  <div class="col-lg-4">
+    <div class="admin-card h-100">
+      <div class="admin-card-header">
+        <h3 class="admin-card-title"><i class="fas fa-user-plus me-2 text-info"></i>Parent Registrations</h3>
+        <span class="badge bg-light text-secondary border">Timeline</span>
+      </div>
+      <div class="card-body p-3">
+        <div style="height: 260px;">
+          <canvas id="registrationChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ASSESSMENT STATISTICS & RECENT TABLE -->
+<div class="row g-4">
+  <!-- Assessment Timeline -->
+  <div class="col-lg-6">
+    <div class="admin-card h-100">
+      <div class="admin-card-header">
+        <h3 class="admin-card-title"><i class="fas fa-chart-line me-2 text-primary"></i>Assessment Frequency</h3>
+        <span class="badge bg-light text-secondary border">Screening Velocity</span>
+      </div>
+      <div class="card-body p-3">
+        <div style="height: 260px;">
+          <canvas id="assessmentTimelineChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Assessments Table -->
+  <div class="col-lg-6">
+    <div class="admin-card h-100">
+      <div class="admin-card-header">
+        <h3 class="admin-card-title"><i class="fas fa-history me-2 text-secondary"></i>Latest Assessment Activity</h3>
+        <a href="{{ url_for('admin_assessments') }}" class="btn btn-sm btn-outline-primary">View All</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table admin-table align-middle">
+          <thead>
+            <tr>
+              <th>Child</th>
+              <th>Parent</th>
+              <th>Status</th>
+              <th>Date</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in stats.recent_assessments %}
+            <tr>
+              <td>
+                <div class="fw-bold">{{ item.child_name }}</div>
+                <small class="text-muted">{{ item.child_age }} yrs</small>
+              </td>
+              <td>{{ item.parent_name }}</td>
+              <td>
+                {% if item.prediction == 'Delayed' %}
+                  <span class="badge-delayed">Delayed</span>
+                {% else %}
+                  <span class="badge-normal">Normal</span>
+                {% endif %}
+              </td>
+              <td class="small text-muted">{{ item.screened_at[:10] }}</td>
+              <td class="text-end">
+                <a href="{{ url_for('admin_prediction_details', screening_id=item.id) }}" class="btn btn-sm btn-light border" title="Inspect SHAP Analysis">
+                  <i class="fas fa-search"></i>
+                </a>
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="5" class="text-center py-4 text-muted">No assessments recorded yet.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // 1. Prediction Distribution (Doughnut)
+  const predCtx = document.getElementById('predictionChart').getContext('2d');
+  new Chart(predCtx, {
+    type: 'doughnut',
+    data: {
+      labels: {{ stats.prediction_distribution.labels | tojson }},
+      datasets: [{
+        data: {{ stats.prediction_distribution.data | tojson }},
+        backgroundColor: ['#10b981', '#ef4444'],
+        hoverBackgroundColor: ['#059669', '#dc2626'],
+        borderWidth: 2,
+        borderColor: '#ffffff'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'bottom', labels: { font: { size: 14 }, color: '#e5e7eb' } },
+        title: { display: true, text: 'Prediction Distribution', font: { size: 16 }, color: '#e5e7eb' }
+      },
+      cutout: '68%'
+    }
+  });
+
+  // 2. Child Age Distribution (Bar)
+  const ageCtx = document.getElementById('ageDistributionChart').getContext('2d');
+  new Chart(ageCtx, {
+    type: 'bar',
+    data: {
+      labels: {{ stats.age_distribution.labels | tojson }},
+      datasets: [{
+        label: 'Children Count',
+        data: {{ stats.age_distribution.data | tojson }},
+        backgroundColor: '#0d9488',
+        borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, ticks: { precision: 0, color: '#e5e7eb' }, grid: { color: '#374151' } },
+        x: { ticks: { color: '#e5e7eb' }, grid: { display: false } }
+      }
+    }
+  });
+
+  // 3. Parent Registrations (Line)
+  const regCtx = document.getElementById('registrationChart').getContext('2d');
+  new Chart(regCtx, {
+    type: 'line',
+    data: {
+      labels: {{ stats.registration_stats.labels | tojson }},
+      datasets: [{
+        label: 'Registrations',
+        data: {{ stats.registration_stats.data | tojson }},
+        borderColor: '#0284c7',
+        backgroundColor: 'rgba(2, 132, 199, 0.1)',
+        tension: 0.3,
+        fill: true,
+        pointBackgroundColor: '#0284c7'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false }, title: { display: true, text: 'Parent Registrations Over Time', font: { size: 16 }, color: '#e5e7eb' } },
+      scales: {
+        y: { beginAtZero: true, ticks: { precision: 0, color: '#e5e7eb' }, grid: { color: '#374151' } },
+        x: { ticks: { color: '#e5e7eb' }, grid: { display: false } }
+      }
+    }
+  });
+
+  // 4. Assessment Frequency Timeline (Bar)
+  const assessCtx = document.getElementById('assessmentTimelineChart').getContext('2d');
+  new Chart(assessCtx, {
+    type: 'bar',
+    data: {
+      labels: {{ stats.assessment_stats.labels | tojson }},
+      datasets: [{
+        label: 'Assessments',
+        data: {{ stats.assessment_stats.data | tojson }},
+        backgroundColor: '#6366f1',
+        borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false }, title: { display: true, text: 'Assessment Frequency', font: { size: 16 }, color: '#e5e7eb' } },
+      scales: {
+        y: { beginAtZero: true, ticks: { precision: 0, color: '#e5e7eb' }, grid: { color: '#374151' } },
+        x: { ticks: { color: '#e5e7eb' }, grid: { display: false } }
+      }
+    }
+  });
+</script>
+{% endblock %}

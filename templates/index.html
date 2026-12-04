@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Home — Child Development AI{% endblock %}
+{% block content %}
+
+<!-- Hero Section -->
+<div class="hero-section text-center py-5 mb-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="hero-icon mb-4">
+        <i class="fas fa-brain fa-4x text-primary"></i>
+      </div>
+      <h1 class="display-5 fw-bold mb-3">
+        Explainable AI for<br>
+        <span class="text-primary">Child Development Prediction</span>
+      </h1>
+      <p class="lead text-muted mb-4">
+        AI-powered developmental screening tool using <strong>Random Forest</strong>
+        and <strong>SHAP</strong> explainability. Early identification of developmental
+        delays to support timely intervention.
+      </p>
+      <div class="d-flex gap-3 justify-content-center flex-wrap">
+        <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg px-5">
+          <i class="fas fa-user-plus me-2"></i>Get Started
+        </a>
+        <a href="{{ url_for('login') }}" class="btn btn-outline-primary btn-lg px-5">
+          <i class="fas fa-sign-in-alt me-2"></i>Login
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- How it Works -->
+<h2 class="fw-bold text-center mb-4">How It Works</h2>
+<div class="row g-4 mb-5">
+  {% for step, icon, title, desc in [
+    ('1', 'fas fa-user-plus', 'Register & Login', 'Create your account as a parent or clinician.'),
+    ('2', 'fas fa-child', 'Add Child Profile', 'Enter your child\'s basic details — name, age, gender.'),
+    ('3', 'fas fa-clipboard-list', 'Complete Questionnaire', 'Answer 10 behavioral questions and score 23 developmental areas.'),
+    ('4', 'fas fa-robot', 'AI Prediction', 'Our Random Forest model predicts Normal or Delayed development.'),
+    ('5', 'fas fa-lightbulb', 'SHAP Explanation', 'See which factors influenced the prediction — fully explainable AI.'),
+    ('6', 'fas fa-file-pdf', 'Download Report', 'Generate a professional PDF report for clinical use.')
+  ] %}
+  <div class="col-md-4 col-lg-2">
+    <div class="how-card text-center p-3 h-100">
+      <div class="step-badge mb-3">{{ step }}</div>
+      <i class="{{ icon }} fa-2x text-primary mb-2"></i>
+      <h6 class="fw-bold">{{ title }}</h6>
+      <p class="text-muted small mb-0">{{ desc }}</p>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Top SHAP Features -->
+<div class="card shadow-sm mb-5">
+  <div class="card-header bg-primary text-white">
+    <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Top Predictive Features (SHAP Analysis)</h5>
+  </div>
+  <div class="card-body">
+    <p class="text-muted mb-3">
+      Features ranked by their mean absolute SHAP value — how much each factor
+      influences the model's prediction on average.
+    </p>
+    <div class="row">
+      {% for feat, score in [
+        ('Comprehension Score', 0.0568),
+        ('Speech Clarity Score', 0.0367),
+        ('Expression Score', 0.0330),
+        ('Attention Span Score', 0.0324),
+        ('Vocabulary Score', 0.0296),
+        ('Social Interaction Score', 0.0294),
+        ('Listening Skill Score', 0.0275),
+        ('Screening Score', 0.0173)
+      ] %}
+      <div class="col-md-6 mb-2">
+        <div class="d-flex align-items-center">
+          <span class="me-2 text-muted small" style="width:200px">{{ feat }}</span>
+          <div class="progress flex-grow-1" style="height:16px">
+            <div class="progress-bar bg-primary" style="width:{{ (score/0.0568*100)|int }}%">
+              {{ "%.4f"|format(score) }}
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

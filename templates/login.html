@@ -1,0 +1,248 @@
+{% extends "base.html" %}
+{% block title %}Login — Child Development AI{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <div class="card shadow auth-card">
+      <div class="card-body p-5">
+        <div class="text-center mb-4">
+          <i class="fas fa-brain fa-3x text-primary mb-3"></i>
+          <h3 class="fw-bold">Welcome Back</h3>
+          <p class="text-muted">Sign in to your account</p>
+        </div>
+
+        <div id="loginResetSuccessAlert" class="alert alert-success alert-dismissible fade show d-none" role="alert">
+          <i class="fas fa-check-circle me-2"></i>
+          <span id="loginResetSuccessText"></span>
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+
+        <form method="POST" action="{{ url_for('login') }}" id="loginForm" novalidate>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Email Address</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+              <input type="email" name="email" class="form-control" required
+                     placeholder="you@example.com">
+            </div>
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Password</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="fas fa-lock"></i></span>
+              <input type="password" name="password" class="form-control" id="loginPwd"
+                     required placeholder="Enter your password">
+              <button class="btn btn-outline-secondary" type="button"
+                      onclick="togglePassword('loginPwd', this)">
+                <i class="fas fa-eye"></i>
+              </button>
+            </div>
+            <div class="d-flex justify-content-end mt-2">
+              <a href="#" class="text-primary small fw-semibold text-decoration-none"
+                 data-bs-toggle="modal" data-bs-target="#forgotPasswordModal"
+                 onclick="resetForgotPasswordModal()">
+                Forgot Password?
+              </a>
+            </div>
+          </div>
+          <div class="d-grid mb-3">
+            <button type="submit" class="btn btn-primary btn-lg">
+              <i class="fas fa-sign-in-alt me-2"></i>Login
+            </button>
+          </div>
+        </form>
+        <hr>
+        <p class="text-center mb-0">
+          Don't have an account?
+          <a href="{{ url_for('register') }}" class="text-primary fw-semibold">Register here</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Forgot Password Modal -->
+<div class="modal fade" id="forgotPasswordModal" tabindex="-1" aria-labelledby="forgotPasswordLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title" id="forgotPasswordLabel">
+          <i class="fas fa-key me-2"></i>Reset Password
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4">
+        <div id="fpAlertBox" class="alert d-none small py-2" role="alert"></div>
+
+        <!-- Registered Email -->
+        <div class="mb-3">
+          <label for="fpEmail" class="form-label fw-semibold text-dark">Registered Email Address <span class="text-danger">*</span></label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+            <input type="email" id="fpEmail" class="form-control" placeholder="you@example.com"
+                   required oninput="validateResetPasswords()">
+          </div>
+        </div>
+
+        <!-- New Password Fields -->
+        <div id="fpPasswordSection">
+          <div class="mb-3">
+            <label for="fpNewPwd" class="form-label fw-semibold text-dark">New Password <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="fas fa-lock"></i></span>
+              <input type="password" id="fpNewPwd" class="form-control" minlength="6"
+                     placeholder="At least 6 characters" oninput="validateResetPasswords()">
+              <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('fpNewPwd', this)">
+                <i class="fas fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="mb-2">
+            <label for="fpConfirmPwd" class="form-label fw-semibold text-dark">Confirm New Password <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="fas fa-lock"></i></span>
+              <input type="password" id="fpConfirmPwd" class="form-control"
+                     placeholder="Re-enter new password" oninput="validateResetPasswords()">
+              <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('fpConfirmPwd', this)">
+                <i class="fas fa-eye"></i>
+              </button>
+            </div>
+            <div id="fpPwdFeedback" class="form-text"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer border-top">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" onclick="resetForgotPasswordModal()">Cancel</button>
+        <button type="button" id="fpSubmitBtn" class="btn btn-primary" disabled onclick="submitPasswordReset()">
+          <i class="fas fa-check me-1"></i>Change Password
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Password Updated Success Popup -->
+<div class="modal fade" id="passwordUpdatedModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content border-0 shadow text-center">
+      <div class="modal-body p-4">
+        <div class="text-success mb-3">
+          <i class="fas fa-check-circle fa-3x"></i>
+        </div>
+        <h5 class="fw-bold text-dark mb-2">Password Updated Successfully!</h5>
+        <p class="text-muted small mb-4" id="passwordUpdatedMsg">
+          Your password has been changed successfully. Please log in with your new password.
+        </p>
+        <button type="button" class="btn btn-success w-100" data-bs-dismiss="modal">
+          OK
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const FP_WEAK = new Set(["123456", "password", "qwerty", "000000", "111111", "12345678", "abcdef"]);
+
+function showFpAlert(msg, type) {
+  const box = document.getElementById("fpAlertBox");
+  box.className = "alert alert-" + type + " small py-2";
+  box.textContent = msg;
+  box.classList.remove("d-none");
+}
+
+function resetForgotPasswordModal() {
+  document.getElementById("fpEmail").value = "";
+  document.getElementById("fpNewPwd").value = "";
+  document.getElementById("fpConfirmPwd").value = "";
+  document.getElementById("fpSubmitBtn").disabled = true;
+  document.getElementById("fpPwdFeedback").textContent = "";
+  document.getElementById("fpAlertBox").classList.add("d-none");
+}
+
+function validateResetPasswords() {
+  const email = (document.getElementById("fpEmail").value || "").trim();
+  const pwd = document.getElementById("fpNewPwd").value || "";
+  const confirm = document.getElementById("fpConfirmPwd").value || "";
+  const fb = document.getElementById("fpPwdFeedback");
+  const submitBtn = document.getElementById("fpSubmitBtn");
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    fb.textContent = "";
+    submitBtn.disabled = true;
+    return false;
+  }
+  if (!pwd.trim()) {
+    fb.textContent = "New password is required.";
+    fb.className = "form-text text-danger";
+    submitBtn.disabled = true;
+    return false;
+  }
+  if (pwd.length < 6) {
+    fb.textContent = "Password must be at least 6 characters.";
+    fb.className = "form-text text-danger";
+    submitBtn.disabled = true;
+    return false;
+  }
+  if (FP_WEAK.has(pwd.trim().toLowerCase())) {
+    fb.textContent = "Please choose a stronger password.";
+    fb.className = "form-text text-danger";
+    submitBtn.disabled = true;
+    return false;
+  }
+  if (pwd !== confirm) {
+    fb.textContent = confirm ? "Passwords do not match." : "Please confirm your new password.";
+    fb.className = "form-text text-danger";
+    submitBtn.disabled = true;
+    return false;
+  }
+  fb.textContent = "Passwords match.";
+  fb.className = "form-text text-success";
+  submitBtn.disabled = false;
+  return true;
+}
+
+async function submitPasswordReset() {
+  if (!validateResetPasswords()) return;
+  const submitBtn = document.getElementById("fpSubmitBtn");
+  submitBtn.disabled = true;
+  try {
+    const res = await fetch("/api/forgot-password/reset", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: (document.getElementById("fpEmail").value || "").trim(),
+        new_password: document.getElementById("fpNewPwd").value,
+        confirm_password: document.getElementById("fpConfirmPwd").value
+      })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      showFpAlert(data.error || "Unable to update password.", "danger");
+      submitBtn.disabled = false;
+      return;
+    }
+
+    // Clear password fields, close modal, and display success banner on login page
+    const loginPwd = document.getElementById("loginPwd");
+    if (loginPwd) loginPwd.value = "";
+    resetForgotPasswordModal();
+    const modalEl = document.getElementById("forgotPasswordModal");
+    const modalInstance = bootstrap.Modal.getInstance(modalEl);
+    if (modalInstance) modalInstance.hide();
+
+    document.getElementById("loginResetSuccessText").textContent = data.message;
+    document.getElementById("loginResetSuccessAlert").classList.remove("d-none");
+    document.getElementById("passwordUpdatedMsg").textContent = data.message;
+    const successModal = new bootstrap.Modal(document.getElementById("passwordUpdatedModal"));
+    successModal.show();
+  } catch (e) {
+    showFpAlert("Network error. Please try again.", "danger");
+    submitBtn.disabled = false;
+  }
+}
+</script>
+{% endblock %}

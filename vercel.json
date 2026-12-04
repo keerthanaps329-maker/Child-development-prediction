@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "https://YOUR_RENDER_APP_NAME.onrender.com/$1"
+    }
+  ]
+}

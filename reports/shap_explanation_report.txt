@@ -1,0 +1,84 @@
+======================================================================
+  SHAP EXPLAINABILITY REPORT - CHILD DEVELOPMENT AI
+  Random Forest Model Explanation via SHAP TreeExplainer
+======================================================================
+
+1. EXPLAINER CONFIGURATION:
+   - Model: RandomForestClassifier (100 estimators, balanced)
+   - Target Variable: Developmental_Status (0=Normal, 1=Delayed)
+   - Background Dataset: 100 training samples
+   - Explained Test Samples: 300
+   - Baseline (Expected Value) for Delayed: 0.3171
+   - Baseline (Expected Value) for Normal : 0.6829
+
+2. TOP 15 INFLUENTIAL FEATURES (GLOBAL MEAN |SHAP|):
+   Rank  Feature Name                        Mean |SHAP| 
+   -------------------------------------------------------
+   1     Comprehension_Score                 0.0386      
+   2     Expression_Score                    0.0257      
+   3     Attention_Span_Score                0.0234      
+   4     Speech_Clarity_Score                0.0218      
+   5     Vocabulary_Score                    0.0204      
+   6     Social_Interaction_Score            0.0202      
+   7     Listening_Skill_Score               0.0167      
+   8     Screening_Score                     0.0119      
+   9     Gross_Motor_Skills_Score            0.0114      
+   10    Coordination_Score                  0.0113      
+   11    Fine_Motor_Skills_Score             0.0095      
+   12    Muscle_Strength_Score               0.0090      
+   13    Hand_Eye_Coordination_Score         0.0087      
+   14    Group_Participation_Score           0.0075      
+   15    Daily_Living_Skills_Score           0.0073      
+
+======================================================================
+3. INDIVIDUAL SAMPLE EXPLANATION: NORMAL PREDICTION
+======================================================================
+   Sample Index      : 1
+   True Category     : Normal
+   Predicted Category: Normal
+   P(Normal)         : 93.00%
+   P(Delayed)        : 7.00%
+
+   Top Features Pushing Towards Normal (Negative SHAP for Delayed):
+     - Comprehension_Score (val=10): SHAP=-0.0374
+     - Expression_Score (val=10): SHAP=-0.0266
+     - Attention_Span_Score (val=9): SHAP=-0.0244
+     - Listening_Skill_Score (val=9): SHAP=-0.0229
+     - Social_Interaction_Score (val=10): SHAP=-0.0221
+
+   Features Pushing Towards Delayed (Positive SHAP for Delayed):
+     - Muscle_Strength_Score (val=9): SHAP=+0.0161
+     - Gender (val=0): SHAP=+0.0023
+     - Cooperation_Score (val=6): SHAP=+0.0020
+     - Speech_Clarity_Score (val=7): SHAP=+0.0018
+     - Does the child use an age-appropriate range of words when communicating? (val=1): SHAP=+0.0018
+
+======================================================================
+4. INDIVIDUAL SAMPLE EXPLANATION: DELAYED PREDICTION
+======================================================================
+   Sample Index      : 0
+   True Category     : Delayed
+   Predicted Category: Delayed
+   P(Delayed)        : 78.00%
+   P(Normal)         : 22.00%
+
+   Top Features Pushing Towards Delayed (Positive SHAP for Delayed):
+     - Comprehension_Score (val=5): SHAP=+0.0661
+     - Vocabulary_Score (val=4): SHAP=+0.0653
+     - Speech_Clarity_Score (val=3): SHAP=+0.0575
+     - Attention_Span_Score (val=6): SHAP=+0.0510
+     - Social_Interaction_Score (val=4): SHAP=+0.0355
+
+   Features Counter-Balancing (Negative SHAP for Delayed):
+     - Fine_Motor_Skills_Score (val=5): SHAP=-0.0117
+     - Can the child maintain attention during an activity or conversation? (val=0): SHAP=-0.0083
+     - Can the child cooperate and follow instructions during activities? (val=0): SHAP=-0.0071
+     - Can the child perform age-appropriate daily and physical activities independently? (val=0): SHAP=-0.0046
+     - Is the child's speech generally clear and understandable? (val=0): SHAP=-0.0010
+
+======================================================================
+5. VALIDATION & FIDELITY SUMMARY:
+======================================================================
+   - Additivity Check: Passed. Sum of SHAP values + Expected Value = Model Output.
+   - Zero Test Label Leakage: Confirmed. Explainer fitted on training background data.
+   - Output Alignment: Confirmed. Top features directly align with clinical milestones.

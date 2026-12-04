@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Register — Child Development AI{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card shadow auth-card">
+      <div class="card-body p-5">
+        <div class="text-center mb-4">
+          <i class="fas fa-user-plus fa-3x text-primary mb-3"></i>
+          <h3 class="fw-bold">Create Account</h3>
+          <p class="text-muted">Join to start screening</p>
+        </div>
+        <form method="POST" action="{{ url_for('register') }}" id="registerForm" novalidate>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Full Name</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="fas fa-user"></i></span>
+              <input type="text" name="name" class="form-control" required
+                     value="{{ form.get('name','') }}" placeholder="Your full name">
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Email Address</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+              <input type="email" name="email" class="form-control" required
+                     value="{{ form.get('email','') }}" placeholder="you@example.com">
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Password</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="fas fa-lock"></i></span>
+              <input type="password" name="password" id="regPwd" class="form-control"
+                     required placeholder="At least 6 characters" minlength="6">
+              <button class="btn btn-outline-secondary" type="button"
+                      onclick="togglePassword('regPwd', this)">
+                <i class="fas fa-eye"></i>
+              </button>
+            </div>
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Confirm Password</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="fas fa-lock"></i></span>
+              <input type="password" name="confirm_password" id="regPwd2"
+                     class="form-control" required placeholder="Repeat your password">
+              <button class="btn btn-outline-secondary" type="button"
+                      onclick="togglePassword('regPwd2', this)">
+                <i class="fas fa-eye"></i>
+              </button>
+            </div>
+            <div id="pwdMatch" class="form-text"></div>
+          </div>
+          <!-- Password strength indicator -->
+          <div class="mb-3">
+            <div class="progress" style="height:6px">
+              <div id="pwdStrength" class="progress-bar" style="width:0%"></div>
+            </div>
+            <small id="pwdStrengthLabel" class="text-muted">Password strength</small>
+          </div>
+          <div class="d-grid mb-3">
+            <button type="submit" class="btn btn-primary btn-lg" id="regSubmit">
+              <i class="fas fa-user-plus me-2"></i>Create Account
+            </button>
+          </div>
+        </form>
+        <hr>
+        <p class="text-center mb-0">
+          Already have an account?
+          <a href="{{ url_for('login') }}" class="text-primary fw-semibold">Login here</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/validation.js') }}"></script>
+<script>
+  // Live password match check
+  document.getElementById('regPwd2').addEventListener('input', function() {
+    const p1 = document.getElementById('regPwd').value;
+    const p2 = this.value;
+    const info = document.getElementById('pwdMatch');
+    if (p2 === '') { info.textContent = ''; return; }
+    if (p1 === p2) {
+      info.textContent = '✅ Passwords match';
+      info.className = 'form-text text-success';
+    } else {
+      info.textContent = '❌ Passwords do not match';
+      info.className = 'form-text text-danger';
+    }
+  });
+  // Password strength
+  document.getElementById('regPwd').addEventListener('input', function() {
+    const bar   = document.getElementById('pwdStrength');
+    const label = document.getElementById('pwdStrengthLabel');
+    const len   = this.value.length;
+    let pct = 0, cls = 'bg-danger', text = 'Weak';
+    if (len >= 6)  { pct = 33; cls = 'bg-warning'; text = 'Fair'; }
+    if (len >= 10) { pct = 66; cls = 'bg-info';    text = 'Good'; }
+    if (len >= 14) { pct = 100; cls = 'bg-success'; text = 'Strong'; }
+    bar.style.width = pct + '%';
+    bar.className = 'progress-bar ' + cls;
+    label.textContent = text;
+  });
+</script>
+{% endblock %}

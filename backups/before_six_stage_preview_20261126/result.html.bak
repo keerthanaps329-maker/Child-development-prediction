@@ -1,0 +1,346 @@
+{% extends "base.html" %}
+{% block title %}Screening Result — Child Development AI{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-11">
+
+    <!-- Header Actions -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+      <div>
+        <h2 class="fw-bold mb-0 text-dark"><i class="fas fa-poll me-2 text-primary"></i>Developmental Screening Result
+        </h2>
+        <p class="text-muted mb-0">Assessment for <strong>{{ child.name }}</strong> (Age: {{ child.age }} yrs, {{
+          child.gender }}) | Date: {{ screening.screened_at[:16] }}</p>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('therapy_recommendations', assessment_id=screening.id) }}"
+          class="btn btn-primary shadow-sm">
+          <i class="fas fa-stethoscope me-1"></i>AI Therapy Suggestions
+        </a>
+        <a href="{{ url_for('report', screening_id=screening.id, format='pdf') }}"
+          class="btn btn-outline-danger shadow-sm">
+          <i class="fas fa-file-pdf me-2"></i>Download PDF Report
+        </a>
+        <a href="{{ url_for('report', screening_id=screening.id) }}" class="btn btn-outline-primary shadow-sm">
+          <i class="fas fa-print me-2"></i>View Printable Report
+        </a>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary shadow-sm">
+          <i class="fas fa-arrow-left me-1"></i>Dashboard
+        </a>
+      </div>
+    </div>
+
+    <!-- PREDICTION OUTCOME CARD -->
+    {% set is_delayed = screening.prediction == 'Delayed' %}
+    <div class="card shadow border-0 mb-4 overflow-hidden">
+      <div class="card-body p-4 {% if is_delayed %}bg-danger-subtle{% else %}bg-success-subtle{% endif %}">
+        <div class="row align-items-center g-4">
+          <div class="col-md-7">
+            <div class="d-flex align-items-center gap-3 mb-3">
+              <span class="badge {% if is_delayed %}bg-danger{% else %}bg-success{% endif %} fs-4 px-4 py-2 shadow-sm">
+                {{ screening.prediction|upper }}
+              </span>
+              <span class="text-muted fw-bold">Threshold: {{ screening.threshold_used or 0.50 }}</span>
+            </div>
+
+            <h4 class="fw-bold text-dark mb-2">
+              {% if is_delayed %}
+              Potential Developmental Delay Indicators Detected
+              {% else %}
+              Normal Age-Appropriate Development Observed
+              {% endif %}
+            </h4>
+
+            <p class="text-secondary mb-0">
+              {% if is_delayed %}
+              The Random Forest classifier, validated against developmental screening criteria, identified multiple
+              developmental indicators that warrant attention or structured therapy evaluation.
+              {% else %}
+              The child's behavioral responses and domain milestones align consistently with expected neurotypical
+              developmental expectations for their age group.
+              {% endif %}
+            </p>
+          </div>
+
+          <div class="col-md-5">
+            <div class="bg-white p-3 rounded shadow-sm">
+              <h6 class="fw-bold text-center text-muted mb-2">Prediction Probability Confidence</h6>
+              <div class="d-flex justify-content-between mb-1 small fw-semibold">
+                <span>Normal: {{ "%.1f"|format(screening.probability_normal * 100) }}%</span>
+                <span>Delayed: {{ "%.1f"|format(screening.probability_delayed * 100) }}%</span>
+              </div>
+              <div class="progress" style="height: 22px;">
+                <div class="progress-bar bg-success fw-bold" style="width: {{ screening.probability_normal * 100 }}%">
+                  {{ "%.0f"|format(screening.probability_normal * 100) }}%
+                </div>
+                <div class="progress-bar bg-danger fw-bold" style="width: {{ screening.probability_delayed * 100 }}%">
+                  {{ "%.0f"|format(screening.probability_delayed * 100) }}%
+                </div>
+              </div>
+              <div class="text-center mt-2">
+                <small class="text-muted">Total Screening Score: <strong>{{ screening.screening_score or 0 }} /
+                    10</strong></small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SHAP EXPLAINABILITY SECTION -->
+    <div class="card shadow-sm border-0 mb-4">
+      <div class="card-header bg-primary text-white py-3">
+        <h5 class="mb-0 fw-bold"><i class="fas fa-lightbulb me-2"></i>Explainable AI: SHAP Feature Contribution Analysis
+        </h5>
+      </div>
+      <div class="card-body p-4">
+        <p class="text-muted">
+          SHAP (SHapley Additive exPlanations) unpacks the Random Forest black box by quantifying exactly how much each
+          developmental skill pushed the prediction toward or away from a delay classification.
+        </p>
+
+        <div class="row g-4 mb-4">
+          <!-- Positive Factors Table -->
+          <div class="col-md-6">
+            <div class="border rounded p-3 h-100 bg-white shadow-sm">
+              <h6 class="fw-bold text-danger border-bottom pb-2">
+                <i class="fas fa-arrow-up me-1"></i>Top Factors Increasing Delay Risk
+              </h6>
+              <p class="small text-muted">These areas scored lower and contributed to higher risk probability:</p>
+              <ul class="list-group list-group-flush">
+                {% if positive_factors %}
+                {% for item in positive_factors[:5] %}
+                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                  <div>
+                    <span class="fw-semibold text-dark">{{ item.feature }}</span>
+                    <small class="text-muted d-block">Child Score: {{ item.value }}</small>
+                  </div>
+                  <span class="badge bg-danger text-white">+{{ item.shap_value }}</span>
+                </li>
+                {% endfor %}
+                {% else %}
+                <li class="list-group-item text-muted px-0">No significant risk factors identified.</li>
+                {% endif %}
+              </ul>
+            </div>
+          </div>
+
+          <!-- Negative Protective Factors Table -->
+          <div class="col-md-6">
+            <div class="border rounded p-3 h-100 bg-white shadow-sm">
+              <h6 class="fw-bold text-success border-bottom pb-2">
+                <i class="fas fa-arrow-down me-1"></i>Top Protective & Strength Factors
+              </h6>
+              <p class="small text-muted">These areas scored strong and pulled the prediction toward normal status:</p>
+              <ul class="list-group list-group-flush">
+                {% if negative_factors %}
+                {% for item in negative_factors[:5] %}
+                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                  <div>
+                    <span class="fw-semibold text-dark">{{ item.feature }}</span>
+                    <small class="text-muted d-block">Child Score: {{ item.value }}</small>
+                  </div>
+                  <span class="badge bg-success text-white">{{ item.shap_value }}</span>
+                </li>
+                {% endfor %}
+                {% else %}
+                <li class="list-group-item text-muted px-0">Factors balanced across baseline.</li>
+                {% endif %}
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- SHAP VISUALIZATIONS TABS -->
+        <div class="border rounded p-3 bg-light">
+          <ul class="nav nav-pills mb-3" id="shapTabs" role="tablist">
+            <li class="nav-item">
+              <button class="nav-link active fw-bold" id="waterfall-tab" data-bs-toggle="pill"
+                data-bs-target="#waterfallPane" type="button">
+                <i class="fas fa-chart-waterfall me-1"></i>Individual SHAP Waterfall
+              </button>
+            </li>
+            <li class="nav-item">
+              <button class="nav-link fw-bold" id="summary-tab" data-bs-toggle="pill" data-bs-target="#summaryPane"
+                type="button">
+                <i class="fas fa-chart-area me-1"></i>Global SHAP Summary
+              </button>
+            </li>
+            <li class="nav-item">
+              <button class="nav-link fw-bold" id="importance-tab" data-bs-toggle="pill"
+                data-bs-target="#importancePane" type="button">
+                <i class="fas fa-chart-bar me-1"></i>Global Feature Ranking
+              </button>
+            </li>
+          </ul>
+
+          <div class="tab-content" id="shapTabsContent">
+            <!-- Individual Waterfall Tab -->
+            <div class="tab-pane fade show active text-center" id="waterfallPane">
+              <div class="bg-white p-2 rounded border">
+                <img
+                  src="{{ url_for('static', filename='plots/' + ('shap_waterfall_delayed.png' if is_delayed else 'shap_waterfall_normal.png')) }}"
+                  class="img-fluid rounded" alt="SHAP Waterfall Explanation" style="max-height: 480px;">
+                <p class="small text-muted mt-2 mb-0">Step-by-step feature push: Red bars increase probability of
+                  Delayed; blue bars decrease it.</p>
+              </div>
+            </div>
+
+            <!-- Global Summary Tab -->
+            <div class="tab-pane fade text-center" id="summaryPane">
+              <div class="bg-white p-2 rounded border">
+                <img src="{{ url_for('static', filename='plots/shap_summary.png') }}" class="img-fluid rounded"
+                  alt="SHAP Global Summary" style="max-height: 480px;">
+                <p class="small text-muted mt-2 mb-0">SHAP summary beeswarm plot across representative children.</p>
+              </div>
+            </div>
+
+            <!-- Global Ranking Tab -->
+            <div class="tab-pane fade text-center" id="importancePane">
+              <div class="bg-white p-2 rounded border">
+                <img src="{{ url_for('static', filename='plots/shap_feature_importance.png') }}"
+                  class="img-fluid rounded" alt="SHAP Feature Importance" style="max-height: 480px;">
+                <p class="small text-muted mt-2 mb-0">Global feature ranking by Mean Absolute SHAP impact.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DOMAIN SCORE BREAKDOWN -->
+    <div class="card shadow-sm border-0 mb-4">
+      <div class="card-header bg-light py-3">
+        <h5 class="mb-0 fw-bold text-dark"><i class="fas fa-list-check me-2 text-primary"></i>Assessed Developmental
+          Domain Scores</h5>
+      </div>
+      <div class="card-body p-4">
+        <div class="row g-3">
+          {% set scores = [
+          ('Comprehension', screening.comprehension_score),
+          ('Expression', screening.expression_score),
+          ('Speech Clarity', screening.speech_clarity_score),
+          ('Vocabulary', screening.vocabulary_score),
+          ('Listening Skills', screening.listening_skill_score),
+          ('Attention Span', screening.attention_span_score),
+          ('Social Interaction', screening.social_interaction_score),
+          ('Gross Motor', screening.gross_motor_skills_score),
+          ('Fine Motor', screening.fine_motor_skills_score),
+          ('Coordination', screening.coordination_score),
+          ('Sensory Processing', screening.sensory_processing_score),
+          ('Emotional Control', screening.emotional_control_score)
+          ] %}
+          {% for label, val in scores %}
+          <div class="col-md-3 col-sm-6">
+            <div class="border rounded p-2 text-center bg-white">
+              <small class="text-muted d-block">{{ label }}</small>
+              <span
+                class="fs-5 fw-bold {% if val < 5 %}text-danger{% elif val < 7 %}text-warning{% else %}text-success{% endif %}">
+                {{ val or 5 }} / 10
+              </span>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- AI-BASED PERSONALIZED THERAPY SUGGESTIONS SECTION -->
+    <div class="card shadow-sm border-0 mb-4 overflow-hidden">
+      <div class="card-header text-white py-3" style="background: linear-gradient(135deg, #1e40af, #0d9488);">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <h5 class="mb-0 fw-bold">
+            <i class="fas fa-stethoscope me-2"></i>AI-Based Personalized Therapy Suggestions
+          </h5>
+          <a href="{{ url_for('therapy_recommendations', assessment_id=screening.id) }}" class="btn btn-light btn-sm fw-bold">
+            <i class="fas fa-external-link-alt me-1"></i>View Full Therapy Plan
+          </a>
+        </div>
+      </div>
+      <div class="card-body p-4">
+        <!-- 1. Screening Result & Domain Overview -->
+        <div class="p-3 bg-light rounded border mb-4">
+          <div class="row align-items-center g-3">
+            <div class="col-md-4 border-end">
+              <span class="text-muted small d-block">Screening Classification:</span>
+              <span class="badge {% if screening.prediction == 'Delayed' %}bg-danger{% else %}bg-success{% endif %} fs-6 px-3 py-1 mt-1">
+                {{ screening.prediction }}
+              </span>
+              <small class="d-block text-secondary mt-1">Confidence: {{ "%.1f"|format(screening.probability_delayed * 100 if screening.prediction == 'Delayed' else screening.probability_normal * 100) }}%</small>
+            </div>
+            <div class="col-md-8">
+              <span class="text-muted small d-block">Developmental Domain Analysis:</span>
+              {% if domain_analysis and domain_analysis.domains %}
+              <div class="d-flex flex-wrap gap-1 mt-1">
+                {% for dkey, dinfo in domain_analysis.domains.items() %}
+                <span class="badge bg-{{ dinfo.badge_class }} small p-1 px-2">
+                  {{ dinfo.name }}: {{ dinfo.score if dinfo.score is not none else 'N/A' }}/10
+                </span>
+                {% endfor %}
+              </div>
+              {% else %}
+              <p class="text-muted small mb-0">Domain milestones computed across speech, motor, social, and sensory functional areas.</p>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Recommended Therapy Options Preview Cards -->
+        {% if recommendations %}
+        <h6 class="fw-bold text-dark mb-3"><i class="fas fa-tasks me-2 text-teal"></i>Prioritized Developmental Support Options:</h6>
+        <div class="row g-3 mb-4">
+          {% for rec in recommendations[:3] %}
+          <div class="col-md-4">
+            <div class="p-3 bg-white border rounded shadow-sm h-100 d-flex flex-column justify-content-between">
+              <div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="badge bg-primary">Priority #{{ rec.recommendation_rank }}</span>
+                  <small class="text-muted"><i class="fas fa-user-md me-1"></i>Referral</small>
+                </div>
+                <h6 class="fw-bold text-dark mb-1">{{ rec.therapy_category or rec.category }}</h6>
+                <small class="text-secondary d-block mb-2">{{ rec.concern_identified or rec.developmental_domain }}</small>
+                <p class="text-muted small mb-3">{{ (rec.recommendation_reason or rec.reason)[:120] }}...</p>
+              </div>
+              <div class="border-top pt-2 mt-auto">
+                <small class="fw-bold text-teal d-block">{{ rec.professional_to_consult or rec.professional }}</small>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Action Button -->
+        <div class="text-center pt-2">
+          <a href="{{ url_for('therapy_recommendations', assessment_id=screening.id) }}" class="btn btn-primary px-4 shadow">
+            <i class="fas fa-clipboard-check me-2"></i>View AI Therapy Recommendations
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- CLINICAL DISCLAIMER -->
+    <div class="alert alert-warning border-0 shadow-sm d-flex align-items-center mb-4">
+      <i class="fas fa-exclamation-triangle fa-2x me-3 text-warning"></i>
+      <div class="small">
+        <strong>Important Clinical Consultation Notice:</strong> This AI-generated assessment is a decision-support
+        screening tool designed for early detection and research purposes. It does <strong>not</strong> substitute for
+        professional medical, pediatric, psychological, or neurological diagnosis. Please consult a licensed
+        pediatrician or child psychologist for clinical evaluation.
+      </div>
+    </div>
+
+    <!-- FOOTER NAV -->
+    <div class="d-flex justify-content-between mb-5">
+      <a href="{{ url_for('questionnaire', child_id=child.id) }}" class="btn btn-outline-primary">
+        <i class="fas fa-redo me-1"></i>Retake Screening
+      </a>
+      <a href="{{ url_for('dashboard') }}" class="btn btn-primary px-4">
+        <i class="fas fa-home me-1"></i>Return to Dashboard
+      </a>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

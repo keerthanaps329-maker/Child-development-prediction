@@ -1,0 +1,41 @@
+{#
+  rating_component.html
+  =====================
+  Single Reusable Rating Component for Sections 2–4.
+  Provides a 1–10 selectable scale with direct button selection for all ten values,
+  a synchronized tactile slider, visual scoring badges, and domain scale descriptors.
+#}
+
+{% macro render_rating_field(field, label, desc, min_v, max_v, cur_val, min_label="Emerging", mid_label="Average", max_label="Advanced") %}
+{% set val_int = cur_val|int if (cur_val is not none and (cur_val|string).strip() != '') else none %}
+<div class="col-md-6 mb-3">
+  <div class="card h-100 border rounded-3 bg-white shadow-sm p-3 rating-card" id="card_{{ field }}">
+    <div class="d-flex justify-content-between align-items-center mb-1">
+      <label class="form-label fw-bold mb-0 text-dark" for="{{ field }}">{{ label }}</label>
+      <span class="badge {% if val_int is not none %}{% if val_int <= 3 %}bg-danger text-white{% elif val_int <= 6 %}bg-warning text-dark{% else %}bg-success text-white{% endif %}{% else %}bg-secondary text-white{% endif %} fw-bold px-2 py-1 rating-badge" id="val_{{ field }}">
+        {% if val_int is not none %}{{ val_int }} / 10{% else %}Not Selected{% endif %}
+      </span>
+    </div>
+    <small class="text-muted d-block mb-2">{{ desc }}</small>
+
+    <!-- Numbered 1-10 Button Scale for direct touch / click selection of all 10 selectable values -->
+    <div class="rating-scale d-flex justify-content-between gap-1 mb-2" role="radiogroup" aria-label="{{ label }}">
+      {% for n in range(min_v, max_v + 1) %}
+      <input type="radio" class="btn-check rating-radio" name="{{ field }}" id="{{ field }}_{{ n }}" value="{{ n }}"{% if val_int is not none and val_int == n %} checked{% endif %} data-field="{{ field }}" data-label="{{ label }}" onchange="onRatingChange('{{ field }}', {{ n }})">
+      <label class="btn btn-outline-primary btn-sm flex-fill p-1 text-center fw-bold rating-btn" for="{{ field }}_{{ n }}" title="{{ label }}: {{ n }}">
+        {{ n }}
+      </label>
+      {% endfor %}
+    </div>
+
+    <!-- Synchronized Range Slider (1 to 10) -->
+    <input type="range" class="form-range score-slider mb-1" min="{{ min_v }}" max="{{ max_v }}" step="1" id="slider_{{ field }}" value="{{ val_int if val_int is not none else min_v }}" oninput="onRatingSlider('{{ field }}', this.value)">
+
+    <div class="d-flex justify-content-between text-muted small mt-1">
+      <span>1 ({{ min_label }})</span>
+      <span>5 ({{ mid_label }})</span>
+      <span>10 ({{ max_label }})</span>
+    </div>
+  </div>
+</div>
+{% endmacro %}

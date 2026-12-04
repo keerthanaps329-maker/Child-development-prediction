@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+{% block title %}AI Therapy Recommendations — Child Development AI{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-11">
+
+    <!-- Header Actions -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+      <div>
+        <h2 class="fw-bold mb-1 text-dark">
+          <i class="fas fa-stethoscope me-2 text-primary"></i>AI-Based Personalized Therapy Recommendations
+        </h2>
+        <p class="text-muted mb-0">
+          Personalized Developmental Support Profile for <strong>{{ child.name }}</strong> (Age: {{ child.age }} yrs, {{ child.gender }}) | Assessment #{{ screening.id }}
+        </p>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('report', screening_id=screening.id, format='pdf') }}" class="btn btn-outline-danger shadow-sm">
+          <i class="fas fa-file-pdf me-2"></i>Download PDF Report
+        </a>
+        <a href="{{ url_for('result', screening_id=screening.id) }}" class="btn btn-outline-primary shadow-sm">
+          <i class="fas fa-poll me-2"></i>Screening Result
+        </a>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary shadow-sm">
+          <i class="fas fa-arrow-left me-1"></i>Dashboard
+        </a>
+      </div>
+    </div>
+
+    <!-- CLINICAL SAFETY DISCLAIMER (MANDATORY) -->
+    <div class="alert alert-warning border-0 shadow-sm d-flex align-items-start mb-4">
+      <i class="fas fa-shield-alt fa-2x me-3 text-warning mt-1"></i>
+      <div>
+        <h6 class="fw-bold mb-1 text-dark">Clinical Decision-Support Notice</h6>
+        <p class="small mb-0 text-secondary">
+          AI-generated therapy suggestions are educational decision-support information based on screening observations.
+          They are not a medical diagnosis or treatment prescription. Consult a qualified pediatrician or child-development
+          professional before starting any therapy.
+        </p>
+      </div>
+    </div>
+
+    <!-- SCREENING CONTEXT & DOMAIN ANALYSIS SUMMARY -->
+    <div class="card shadow-sm border-0 mb-4 overflow-hidden">
+      <div class="card-header bg-primary text-white py-3">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <h5 class="mb-0 fw-bold">
+            <i class="fas fa-layer-group me-2"></i>Developmental Domain Analysis & Screening Profile
+          </h5>
+          <span class="badge {% if screening.prediction == 'Delayed' %}bg-danger{% else %}bg-success{% endif %} fs-6 px-3 py-1">
+            Status: {{ screening.prediction }}
+          </span>
+        </div>
+      </div>
+      <div class="card-body p-4 bg-light">
+        <div class="row g-3">
+          {% for dom_key, dom_data in domain_analysis.domains.items() %}
+          <div class="col-md-4 col-sm-6">
+            <div class="p-3 bg-white rounded shadow-sm border h-100 d-flex flex-column justify-content-between">
+              <div>
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                  <h6 class="fw-bold mb-0 text-dark">{{ dom_data.name }}</h6>
+                  <span class="badge bg-{{ dom_data.badge_class }} small">
+                    {{ dom_data.status }}
+                  </span>
+                </div>
+                <p class="small text-muted mb-2">{{ dom_data.description }}</p>
+              </div>
+
+              <div>
+                {% if dom_data.score is not none %}
+                <div class="d-flex justify-content-between align-items-center small mb-1 fw-semibold">
+                  <span class="text-secondary">Milestone Score</span>
+                  <span class="{% if dom_data.score < 5 %}text-danger{% elif dom_data.score < 7 %}text-warning{% else %}text-success{% endif %} fw-bold">
+                    {{ dom_data.score }} / 10
+                  </span>
+                </div>
+                <div class="progress" style="height: 8px;">
+                  <div class="progress-bar bg-{{ dom_data.badge_class }}" role="progressbar"
+                       style="width: {{ (dom_data.score / 10) * 100 }}%"></div>
+                </div>
+                {% else %}
+                <span class="text-muted small fst-italic">Insufficient data</span>
+                {% endif %}
+
+                {% if dom_data.concerns %}
+                <div class="mt-2 pt-2 border-top small text-danger">
+                  <i class="fas fa-exclamation-circle me-1"></i>{{ dom_data.concerns|length }} area(s) of observation
+                </div>
+                {% elif dom_data.strengths %}
+                <div class="mt-2 pt-2 border-top small text-success">
+                  <i class="fas fa-check-circle me-1"></i>Milestones achieved
+                </div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- RANKED AI THERAPY RECOMMENDATIONS SECTION -->
+    <div class="mb-4">
+      <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+        <div>
+          <h4 class="fw-bold mb-0 text-dark">
+            <i class="fas fa-clipboard-list me-2 text-primary"></i>Ranked Therapy & Support Options
+          </h4>
+          <p class="text-muted small mb-0">Prioritized using developmental domain severity, observational milestones, and clinician-reviewed referral pathways.</p>
+        </div>
+        <span class="badge bg-primary fs-6 px-3 py-2">
+          {{ recommendations|length }} Tailored Support Recommendation(s)
+        </span>
+      </div>
+
+      <div class="row g-4">
+        {% for rec in recommendations %}
+        <div class="col-12">
+          <div class="card shadow-sm border-0 border-start border-4 {% if rec.recommendation_rank == 1 %}border-primary{% elif rec.recommendation_rank == 2 %}border-teal{% else %}border-info{% endif %} h-100">
+            <div class="card-body p-4">
+              <!-- Top Row: Badge & Title -->
+              <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="rounded-circle d-flex align-items-center justify-content-center text-white fw-bold shadow-sm flex-shrink-0"
+                     style="width: 44px; height: 44px; font-size: 1.2rem; background: linear-gradient(135deg, #1e40af, #0d9488);">
+                  #{{ rec.recommendation_rank }}
+                </div>
+                <div>
+                  <h4 class="fw-bold text-dark mb-0">{{ rec.therapy_category or rec.category }}</h4>
+                  <span class="badge bg-light text-secondary border mt-1">
+                    <i class="fas fa-tag me-1 text-primary"></i>Priority Rank {{ rec.recommendation_rank }}
+                  </span>
+                  {% if rec.professional_review_status %}
+                  <span class="badge {% if rec.professional_review_status == 'Approved' %}bg-success{% else %}bg-warning text-dark{% endif %} ms-1">
+                    {{ rec.professional_review_status }}
+                  </span>
+                  {% endif %}
+                </div>
+              </div>
+
+              <!-- Identified Concern Box -->
+              <div class="p-3 rounded bg-light-subtle border mb-3">
+                <div class="d-flex align-items-start gap-2">
+                  <i class="fas fa-notes-medical text-primary mt-1"></i>
+                  <div>
+                    <span class="fw-bold text-dark d-block">Identified Developmental Focus:</span>
+                    <span class="text-secondary small">{{ rec.concern_identified or rec.developmental_domain }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Clinical Rationale -->
+              <div class="mb-3">
+                <h6 class="fw-bold text-dark mb-1"><i class="fas fa-info-circle me-1 text-teal"></i>Clinical Decision Rationale:</h6>
+                <p class="text-secondary mb-0 leading-relaxed">{{ rec.recommendation_reason or rec.reason }}</p>
+              </div>
+
+              <!-- Observations and Goals Columns -->
+              <div class="row g-3 pt-2">
+                <!-- Expected Support Goals -->
+                <div class="col-md-6">
+                  <div class="p-3 bg-white rounded border h-100">
+                    <h6 class="fw-bold text-success mb-2">
+                      <i class="fas fa-bullseye me-1"></i>Expected Support Goals
+                    </h6>
+                    <ul class="list-unstyled mb-0 small text-secondary">
+                      {% set goals = rec.expected_goals_list or rec.goals or [] %}
+                      {% for goal in goals %}
+                      <li class="mb-2 d-flex align-items-start">
+                        <i class="fas fa-check text-success me-2 mt-1"></i>
+                        <span>{{ goal }}</span>
+                      </li>
+                      {% endfor %}
+                    </ul>
+                  </div>
+                </div>
+
+                <!-- Suggested Next Steps -->
+                <div class="col-md-6">
+                  <div class="p-3 bg-white rounded border h-100">
+                    <h6 class="fw-bold text-primary mb-2">
+                      <i class="fas fa-shoe-prints me-1"></i>Suggested Next Steps & Activities
+                    </h6>
+                    <ul class="list-unstyled mb-0 small text-secondary">
+                      {% set steps = rec.suggested_next_steps_list or rec.next_steps or [] %}
+                      {% for step in steps %}
+                      <li class="mb-2 d-flex align-items-start">
+                        <i class="fas fa-arrow-circle-right text-primary me-2 mt-1"></i>
+                        <span>{{ step }}</span>
+                      </li>
+                      {% endfor %}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- FOOTER NAV -->
+    <div class="d-flex justify-content-between mb-5 flex-wrap gap-2">
+      <a href="{{ url_for('result', screening_id=screening.id) }}" class="btn btn-outline-primary">
+        <i class="fas fa-arrow-left me-1"></i>Return to Screening Result
+      </a>
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('report', screening_id=screening.id, format='pdf') }}" class="btn btn-outline-danger">
+          <i class="fas fa-file-pdf me-1"></i>Download Full Assessment & Therapy PDF
+        </a>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-primary px-4">
+          <i class="fas fa-home me-1"></i>Return to Dashboard
+        </a>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}User Profile — Child Development AI{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="card shadow-sm border-0 mb-4">
+      <div class="card-header bg-primary text-white py-3">
+        <h5 class="mb-0 fw-bold"><i class="fas fa-user-circle me-2"></i>Parent Account Profile</h5>
+      </div>
+      <div class="card-body p-4">
+        <div class="d-flex align-items-center mb-4">
+          <div class="avatar-circle me-3 bg-primary-subtle text-primary fw-bold fs-2 d-flex align-items-center justify-content-center rounded-circle" style="width: 70px; height: 70px;">
+            {{ user.name[:1]|upper }}
+          </div>
+          <div>
+            <h4 class="fw-bold mb-1">{{ user.name }}</h4>
+            <p class="text-muted mb-0"><i class="fas fa-envelope me-1"></i>{{ user.email }} | Role: <strong>{{ user.role|capitalize }}</strong></p>
+          </div>
+        </div>
+
+        <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">Registered Children Profiles</h6>
+        {% if children %}
+        <div class="list-group mb-4">
+          {% for c in children %}
+          <div class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+              <h6 class="mb-0 fw-bold">{{ c.name }}</h6>
+              <small class="text-muted">{{ c.age }} Years | Gender: {{ c.gender }} | DOB: {{ c.dob or 'N/A' }}</small>
+            </div>
+            <div class="d-flex gap-2">
+              <a href="{{ url_for('view_child', child_id=c.id) }}" class="btn btn-sm btn-outline-primary">
+                <i class="fas fa-eye me-1"></i>View
+              </a>
+              <a href="{{ url_for('questionnaire', child_id=c.id) }}" class="btn btn-sm btn-primary">
+                <i class="fas fa-clipboard-check me-1"></i>Screen
+              </a>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="alert alert-light border text-center py-4 mb-4">
+          <p class="text-muted mb-2">No child profiles registered yet.</p>
+          <a href="{{ url_for('add_child_route') }}" class="btn btn-sm btn-primary">Add Child Profile</a>
+        </div>
+        {% endif %}
+
+        <div class="d-flex justify-content-between">
+          <a href="{{ url_for('add_child_route') }}" class="btn btn-outline-primary">
+            <i class="fas fa-plus me-1"></i>Register New Child
+          </a>
+          <a href="{{ url_for('logout') }}" class="btn btn-outline-danger">
+            <i class="fas fa-sign-out-alt me-1"></i>Sign Out
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

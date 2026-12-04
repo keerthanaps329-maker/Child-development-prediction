@@ -1,0 +1,31 @@
+# Environment / credentials
+.env
+*.env
+
+# SQLite backups
+database/*_backup*.db
+database/*.db-wal
+database/*.db-shm
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+
+# Pytest
+.pytest_cache/
+.coverage
+
+# Generated reports / plots
+reports/generated_reports/
+static/plots/*.png
+
+# IDE
+.vscode/
+.idea/
+*.swp

@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+{% block title %}
+  {% if mode == 'add' %}Add Child{% elif mode == 'edit' %}Edit Child{% else %}{{ child.name }}{% endif %}
+  — Child Development AI
+{% endblock %}
+{% block content %}
+
+{% if mode == 'view' %}
+<!-- ── VIEW MODE ── -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="fw-bold mb-0">
+      <i class="fas fa-child me-2 text-primary"></i>{{ child.name }}
+    </h2>
+    <p class="text-muted mb-0">Child Profile & Screening History</p>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <a href="{{ url_for('questionnaire', child_id=child.id) }}" class="btn btn-primary">
+      <i class="fas fa-clipboard-list me-2"></i>Start Screening
+    </a>
+    <a href="{{ url_for('edit_child', child_id=child.id) }}" class="btn btn-outline-secondary">
+      <i class="fas fa-edit me-1"></i>Edit
+    </a>
+    {% if deletion_request and deletion_request.request_status == 'Pending' %}
+      <form method="POST" action="{{ url_for('cancel_child_deletion_route', request_id=deletion_request.request_id) }}">
+        <input type="hidden" name="child_id" value="{{ child.id }}">
+        <button type="submit" class="btn btn-outline-warning">
+          <i class="fas fa-ban me-1"></i>Cancel Deletion Request
+        </button>
+      </form>
+    {% else %}
+      <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#requestDeletionModal">
+        <i class="fas fa-user-times me-1"></i>Request Account Deletion
+      </button>
+    {% endif %}
+  </div>
+</div>
+
+{% if deletion_request %}
+  {% if deletion_request.request_status == 'Pending' %}
+  <div class="alert alert-warning d-flex justify-content-between align-items-center flex-wrap gap-2 shadow-sm mb-4">
+    <div>
+      <i class="fas fa-clock me-2"></i>
+      <strong>Deletion Request Pending:</strong> Your child account deletion request was submitted on
+      {{ deletion_request.requested_at[:16] if deletion_request.requested_at else 'recently' }} and is awaiting admin approval.
+    </div>
+  </div>
+  {% elif deletion_request.request_status == 'Rejected' %}
+  <div class="alert alert-info shadow-sm mb-4">
+    <i class="fas fa-info-circle me-2"></i>
+    <strong>Deletion Request Rejected:</strong> An administrator reviewed and rejected the previous deletion request
+    {% if deletion_request.rejection_reason %}(Reason: {{ deletion_request.rejection_reason }}){% endif %}.
+    Your child profile and screening records remain active.
+  </div>
+  {% endif %}
+{% endif %}
+
+<!-- Request Account Deletion Modal -->
+<div class="modal fade" id="requestDeletionModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title"><i class="fas fa-exclamation-triangle me-2"></i>Request Child Account Deletion</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="POST" action="{{ url_for('delete_child_route', child_id=child.id) }}">
+        <div class="modal-body p-4 text-dark">
+          <p class="mb-2">
+            Are you sure you want to request deletion of <strong>{{ child.name }}</strong>'s profile?
+          </p>
+          <p class="small text-muted mb-0">
+            This request requires <strong>administrator approval</strong>. Until an administrator approves it,
+            the child profile and all screening records remain active.
+          </p>
+        </div>
+        <div class="modal-footer border-top">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-danger">
+            <i class="fas fa-paper-plane me-1"></i>Submit Deletion Request
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Child Details Card -->
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <div class="row">
+      <div class="col-md-3 text-center border-end">
+        <div class="avatar-circle mx-auto mb-3">
+          <i class="fas fa-child fa-3x text-primary"></i>
+        </div>
+        <h5 class="fw-bold">{{ child.name }}</h5>
+        <span class="badge bg-primary">{{ child.gender }}</span>
+      </div>
+      <div class="col-md-9">
+        <div class="row g-3 mt-1">
+          <div class="col-sm-4">
+            <label class="text-muted small">Age</label>
+            <p class="fw-semibold mb-0">{{ child.age }} years</p>
+          </div>
+          <div class="col-sm-4">
+            <label class="text-muted small">Date of Birth</label>
+            <p class="fw-semibold mb-0">{{ child.dob or 'N/A' }}</p>
+          </div>
+          <div class="col-sm-4">
+            <label class="text-muted small">Total Screenings</label>
+            <p class="fw-semibold mb-0">{{ screenings|length }}</p>
+          </div>
+          <div class="col-12">
+            <label class="text-muted small">Notes</label>
+            <p class="fw-semibold mb-0">{{ child.notes or 'None' }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Screening History -->
+<div class="card shadow-sm">
+  <div class="card-header bg-primary text-white">
+    <h5 class="mb-0"><i class="fas fa-history me-2"></i>Screening History</h5>
+  </div>
+  <div class="card-body p-0">
+    {% if screenings %}
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>#</th><th>Date</th><th>Prediction</th>
+            <th>Prob. Delayed</th><th>Screening Score</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in screenings %}
+          <tr>
+            <td class="text-muted">{{ loop.index }}</td>
+            <td>{{ s.screened_at[:16] }}</td>
+            <td>
+              <span class="badge {% if s.prediction=='Normal' %}bg-success{% else %}bg-danger{% endif %}">
+                {{ s.prediction }}
+              </span>
+            </td>
+            <td>{{ "%.1f"|format(s.probability_delayed * 100) }}%</td>
+            <td>{{ s.screening_score or 'N/A' }}/10</td>
+            <td>
+              <a href="{{ url_for('result', screening_id=s.id) }}"
+                 class="btn btn-sm btn-outline-primary me-1">
+                <i class="fas fa-eye"></i> View
+              </a>
+              <a href="{{ url_for('report', screening_id=s.id) }}"
+                 class="btn btn-sm btn-outline-secondary">
+                <i class="fas fa-file-pdf"></i> PDF
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="text-center py-5 text-muted">
+      <i class="fas fa-clipboard fa-3x mb-3 opacity-25"></i>
+      <p>No screenings yet for {{ child.name }}.</p>
+      <a href="{{ url_for('questionnaire', child_id=child.id) }}" class="btn btn-primary">
+        <i class="fas fa-plus me-2"></i>Start First Screening
+      </a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% else %}
+<!-- ── ADD / EDIT MODE ── -->
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <div class="card shadow-sm">
+      <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">
+          <i class="fas fa-{% if mode=='add' %}plus{% else %}edit{% endif %} me-2"></i>
+          {% if mode == 'add' %}Add New Child{% else %}Edit Child Profile{% endif %}
+        </h5>
+      </div>
+      <div class="card-body p-4">
+        <form method="POST"
+              action="{{ url_for('add_child_route') if mode=='add' else url_for('edit_child', child_id=child.id) }}"
+              novalidate id="childForm">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Child's Full Name *</label>
+            <input type="text" name="name" class="form-control" required
+                   value="{{ form.get('name','') if mode=='add' else child.name }}"
+                   placeholder="Enter child's name">
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-sm-6">
+              <label class="form-label fw-semibold">Age (years) *</label>
+              <input type="number" name="age" class="form-control" required
+                     step="0.1" min="2" max="12"
+                     value="{{ form.get('age','') if mode=='add' else child.age }}"
+                     placeholder="e.g. 3.5">
+              <div class="form-text text-muted">Supported range: 2 to 12 years.</div>
+              <div class="invalid-feedback">
+                Screening is available only for children aged 2 to 12 years, based on the supported dataset age range.
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label fw-semibold">Gender *</label>
+              <select name="gender" class="form-select" required>
+                <option value="">Select gender</option>
+                <option value="Male" {% if (mode!='add' and child.gender=='Male') %}selected{% endif %}>Male</option>
+                <option value="Female" {% if (mode!='add' and child.gender=='Female') %}selected{% endif %}>Female</option>
+              </select>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Date of Birth</label>
+            <input type="date" name="dob" class="form-control"
+                   value="{{ form.get('dob','') if mode=='add' else (child.dob or '') }}">
+          </div>
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Notes / Medical History</label>
+            <textarea name="notes" class="form-control" rows="3"
+                      placeholder="Any relevant medical notes or history...">{{ form.get('notes','') if mode=='add' else (child.notes or '') }}</textarea>
+          </div>
+          <div class="d-flex gap-3">
+            <button type="submit" class="btn btn-primary flex-grow-1">
+              <i class="fas fa-save me-2"></i>
+              {% if mode == 'add' %}Save Child Profile{% else %}Update Profile{% endif %}
+            </button>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

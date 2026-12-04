@@ -1,0 +1,343 @@
+{% extends "base.html" %}
+{% block title %}Screening Questionnaire — Child Development AI{% endblock %}
+
+{% from "components/rating_component.html" import render_rating_field %}
+
+{% block content %}
+<style>
+.rating-scale .btn-check:checked + .btn-outline-primary {
+  background: linear-gradient(135deg, #1e40af, #0d9488) !important;
+  border-color: #0d9488 !important;
+  color: #fff !important;
+  font-weight: bold;
+  box-shadow: 0 2px 4px rgba(13, 148, 136, 0.35);
+}
+.rating-btn {
+  min-width: 26px;
+  font-size: 0.85rem;
+  padding: 5px 2px !important;
+  border-radius: 6px;
+  transition: all 0.15s ease-in-out;
+}
+.rating-btn:hover {
+  border-color: #0d9488;
+  color: #0d9488;
+}
+.rating-card {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.rating-card:hover {
+  border-color: #0d9488 !important;
+}
+.rating-badge {
+  font-size: 0.82rem;
+  letter-spacing: 0.4px;
+}
+</style>
+{% set pct = active_step * 20 %}
+<div class="row justify-content-center">
+  <div class="col-lg-10">
+    <div class="card shadow-sm border-0 mb-4 rounded-4 overflow-hidden">
+      <!-- Healthcare Blue & Green Header -->
+      <div class="card-header text-white py-3" style="background: linear-gradient(135deg, #1e40af, #0d9488);">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <div>
+            <h4 class="mb-0 fw-bold"><i class="fas fa-clipboard-check me-2"></i>Developmental Screening Questionnaire
+            </h4>
+            <p class="mb-0 small text-white-50">
+              Child: <strong>{{ child.name }}</strong> (Age: {{ child.age }} yrs, Gender: {{ child.gender }})
+            </p>
+          </div>
+          {% if children|length > 1 %}
+          <div class="d-flex align-items-center gap-2">
+            <label class="text-white small mb-0">Switch Child:</label>
+            <select class="form-select form-select-sm" onchange="window.location.href='/questionnaire/' + this.value">
+              {% for c in children %}
+              <option value="{{ c.id }}" {% if c.id==child.id %}selected{% endif %}>{{ c.name }} ({{ c.age }} yrs)
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="card-body p-4">
+        <!-- PROGRESS INDICATOR (Section X of 5 + Percentage Bar + Step States) -->
+        <div class="mb-4 p-3 bg-light rounded-3 border">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="fw-bold text-dark">
+              <i class="fas fa-tasks me-2 text-primary"></i>Section {{ active_step }} of 5: {{ section_meta[active_step]
+              }}
+            </span>
+            <span class="badge rounded-pill px-3 py-2 text-white"
+              style="background: linear-gradient(135deg, #1e40af, #0d9488);">
+              {{ pct }}% Complete
+            </span>
+          </div>
+
+          <div class="progress mb-3" style="height: 10px; border-radius: 999px;">
+            <div class="progress-bar" role="progressbar"
+              style="width: {{ pct }}%; background: linear-gradient(90deg, #1e40af, #0d9488);" aria-valuenow="{{ pct }}"
+              aria-valuemin="0" aria-valuemax="100"></div>
+          </div>
+
+          <div class="row g-2 text-center">
+            {% for s_num in range(1, 6) %}
+            {% set is_current = (s_num == active_step) %}
+            {% set is_completed = (s_num in completed_steps) %}
+            {% set is_unlocked = (s_num <= highest_unlocked_step) %} <div class="col">
+              {% if is_unlocked and not is_current %}
+              <a href="{{ url_for('questionnaire', child_id=child.id, step=s_num) }}"
+                class="text-decoration-none d-block">
+                {% endif %}
+                <div
+                  class="p-2 rounded-3 border small fw-semibold
+                    {% if is_current %}text-white shadow-sm{% elif is_completed %}bg-success-subtle text-success border-success{% elif is_unlocked %}bg-white text-primary border-primary{% else %}bg-white text-muted opacity-75{% endif %}"
+                  {% if is_current %}style="background: linear-gradient(135deg, #1e40af, #0d9488);" {% endif %}>
+                  <div>
+                    {% if is_completed and not is_current %}
+                    <i class="fas fa-check-circle me-1"></i>
+                    {% elif is_current %}
+                    <i class="fas fa-pen me-1"></i>
+                    {% elif is_unlocked %}
+                    <i class="fas fa-unlock me-1"></i>
+                    {% else %}
+                    <i class="fas fa-lock me-1"></i>
+                    {% endif %}
+                    Step {{ s_num }}
+                  </div>
+                  <div class="text-truncate" style="font-size: 0.72rem;">
+                    {% if is_current %}Current{% elif is_completed %}Completed{% elif is_unlocked %}Unlocked{% else
+                    %}Locked{% endif %}
+                  </div>
+                </div>
+                {% if is_unlocked and not is_current %}
+              </a>
+              {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Inline Client Validation Alert -->
+      <div id="wizardValidationAlert" class="alert alert-danger d-none align-items-center mb-4" role="alert">
+        <i class="fas fa-exclamation-circle me-2"></i>
+        <span id="wizardValidationMsg"></span>
+      </div>
+
+      <!-- Wizard Form for Active Step Only -->
+      <form method="POST" action="{{ url_for('questionnaire_step', child_id=child.id, step=active_step) }}"
+        id="screeningWizardForm" data-active-step="{{ active_step }}" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        {% if active_step == 1 %}
+        <!-- SECTION 1: 10 BEHAVIORAL QUESTIONS (Q1 - Q10) -->
+        <div class="mb-4">
+          <div class="alert alert-info border-0 shadow-sm d-flex align-items-center mb-3">
+            <i class="fas fa-info-circle fa-lg me-3 text-primary"></i>
+            <div class="small">
+              <strong>Step 1 Instructions:</strong> Please answer all 10 behavioral observation questions for <strong>{{
+                child.name }}</strong>. Select <strong>Yes</strong> if consistently demonstrated, or <strong>No</strong>
+              if rarely or not yet achieved.
+            </div>
+          </div>
+
+          <h5 class="fw-bold text-primary border-bottom pb-2 mb-3">
+            <i class="fas fa-tasks me-2"></i>Section 1: Behavioral Screening Checklist (Q1 – Q10)
+          </h5>
+
+          <div class="table-responsive">
+            <table class="table table-hover align-middle border">
+              <thead class="table-light">
+                <tr>
+                  <th style="width: 5%">#</th>
+                  <th style="width: 70%">Developmental Indicator / Question</th>
+                  <th style="width: 25%" class="text-center">Response</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% set q_list = [
+                ("q1", "Does the child interact and participate in activities with other children?"),
+                ("q2", "Does the child use an age-appropriate range of words when communicating?"),
+                ("q3", "Can the child maintain attention during an activity or conversation?"),
+                ("q4", "Can the child cooperate and follow instructions during activities?"),
+                ("q5", "Can the child express their needs, thoughts, or feelings appropriately?"),
+                ("q6", "Can the child perform age-appropriate daily and physical activities independently?"),
+                ("q7", "Does the child interact appropriately with parents, caregivers, or other people?"),
+                ("q8", "Does the child understand and follow simple instructions given by others?"),
+                ("q9", "Does the child listen and respond appropriately when spoken to?"),
+                ("q10", "Is the child's speech generally clear and understandable?")
+                ] %}
+                {% for q_key, q_text in q_list %}
+                {% set saved_q = saved_responses.get(q_key) %}
+                <tr>
+                  <td class="fw-bold text-muted">{{ loop.index }}</td>
+                  <td>
+                    <label class="form-check-label d-block fw-semibold">
+                      {{ q_text }}
+                    </label>
+                  </td>
+                  <td>
+                    <div class="btn-group w-100" role="group">
+                      <input type="radio" class="btn-check q-radio" name="{{ q_key }}" id="{{ q_key }}_no" value="0" {%
+                        if saved_q is not none and (saved_q|string)=='0' %}checked{% endif %}
+                        onchange="updateScreeningScore()">
+                      <label class="btn btn-outline-secondary btn-sm" for="{{ q_key }}_no">No</label>
+
+                      <input type="radio" class="btn-check q-radio" name="{{ q_key }}" id="{{ q_key }}_yes" value="1" {%
+                        if saved_q is not none and (saved_q|string)=='1' %}checked{% endif %}
+                        onchange="updateScreeningScore()">
+                      <label class="btn btn-outline-primary btn-sm" for="{{ q_key }}_yes">Yes</label>
+                    </div>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card bg-light border-0 mt-3 p-3 text-end">
+            <span class="text-muted fw-semibold">
+              Total Screening Score: <span id="screeningScoreBadge" class="badge bg-primary fs-6 px-3">0 / 10</span>
+            </span>
+          </div>
+        </div>
+
+        {% elif active_step == 2 %}
+        <!-- SECTION 2: COGNITIVE & LANGUAGE SCORES (1 - 10) -->
+        <div class="mb-4">
+          <div class="alert alert-info border-0 shadow-sm d-flex align-items-center mb-3">
+            <i class="fas fa-comments fa-lg me-3 text-primary"></i>
+            <div class="small">
+              <strong>Step 2 Instructions:</strong> Rate <strong>{{ child.name }}</strong>'s cognitive, speech, and
+              communication abilities on a scale from 1 (Emerging) to 10 (Advanced). Click any number button (1–10) or drag the slider.
+            </div>
+          </div>
+          <h5 class="fw-bold text-primary border-bottom pb-2 mb-3">
+            <i class="fas fa-comments me-2"></i>Section 2: Cognitive, Speech & Communication (Scale 1–10)
+          </h5>
+          <div class="row g-3">
+            {% for field, (label, desc, min_v, max_v, def_v) in config.ASSESSMENT_SCORES.items() %}
+              {{ render_rating_field(field, label, desc, min_v, max_v, saved_responses.get(field), "Emerging", "Average", "Advanced") }}
+            {% endfor %}
+          </div>
+        </div>
+
+        {% elif active_step == 3 %}
+        <!-- SECTION 3: MOTOR & PHYSICAL ABILITIES (1 - 10) -->
+        <div class="mb-4">
+          <div class="alert alert-info border-0 shadow-sm d-flex align-items-center mb-3">
+            <i class="fas fa-running fa-lg me-3 text-primary"></i>
+            <div class="small">
+              <strong>Step 3 Instructions:</strong> Rate <strong>{{ child.name }}</strong>'s gross motor, fine motor,
+              balance, and daily physical coordination skills. Click any number button (1–10) or drag the slider.
+            </div>
+          </div>
+          <h5 class="fw-bold text-primary border-bottom pb-2 mb-3">
+            <i class="fas fa-running me-2"></i>Section 3: Motor Skills & Physical Development (Scale 1–10)
+          </h5>
+          <div class="row g-3">
+            {% for field, (label, desc, min_v, max_v, def_v) in config.MOTOR_SCORES.items() %}
+              {{ render_rating_field(field, label, desc, min_v, max_v, saved_responses.get(field), "Weak", "Typical", "Proficient") }}
+            {% endfor %}
+          </div>
+        </div>
+
+        {% elif active_step == 4 %}
+        <!-- SECTION 4: BEHAVIORAL & SENSORY REGULATION (1 - 10) -->
+        <div class="mb-4">
+          <div class="alert alert-info border-0 shadow-sm d-flex align-items-center mb-3">
+            <i class="fas fa-heart fa-lg me-3 text-primary"></i>
+            <div class="small">
+              <strong>Step 4 Instructions:</strong> Rate <strong>{{ child.name }}</strong>'s social reciprocity,
+              emotional control, and sensory regulation. Click any number button (1–10) or drag the slider.
+            </div>
+          </div>
+          <h5 class="fw-bold text-primary border-bottom pb-2 mb-3">
+            <i class="fas fa-heart me-2"></i>Section 4: Social, Emotional & Sensory Regulation (Scale 1–10)
+          </h5>
+          <div class="row g-3">
+            {% for field, (label, desc, min_v, max_v, def_v) in config.BEHAVIORAL_SCORES.items() %}
+              {{ render_rating_field(field, label, desc, min_v, max_v, saved_responses.get(field), "Needs Support", "Typical", "Exceptional") }}
+            {% endfor %}
+          </div>
+        </div>
+
+        {% elif active_step == 5 %}
+        <!-- SECTION 5: FAMILY & CLINICAL HISTORY -->
+        <div class="mb-4">
+          <div class="alert alert-info border-0 shadow-sm d-flex align-items-center mb-3">
+            <i class="fas fa-notes-medical fa-lg me-3 text-primary"></i>
+            <div class="small">
+              <strong>Final Step:</strong> Review clinical background details,
+              then click <strong>Submit Final Screening</strong> to run Random Forest prediction, SHAP explanation, and
+              personalized therapy recommendations.
+            </div>
+          </div>
+          <h5 class="fw-bold text-primary border-bottom pb-2 mb-3">
+            <i class="fas fa-notes-medical me-2"></i>Section 5: Clinical Background & Decision Setting
+          </h5>
+          <div class="row g-3">
+            <div class="col-12 col-md-6">
+              <div class="p-3 border rounded-3 bg-white shadow-sm h-100">
+                <label class="form-label fw-bold">Family History of PDD / Autism</label>
+                <div class="form-check form-switch mt-2">
+                  <input class="form-check-input" type="checkbox" name="family_member_with_pdd" id="familyPDD" value="1"
+                    {% if (saved_responses.get('family_member_with_pdd', 0)|int)==1 %}checked{% endif %}>
+                  <label class="form-check-label" for="familyPDD">Yes, family member diagnosed</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <div class="p-3 border rounded-3 bg-white shadow-sm h-100">
+                <label class="form-label fw-bold">Prior Screening History</label>
+                <div class="form-check form-switch mt-2">
+                  <input class="form-check-input" type="checkbox" name="previous_screening" id="prevScreening" value="1"
+                    {% if (saved_responses.get('previous_screening', 0)|int)==1 %}checked{% endif %}>
+                  <label class="form-check-label" for="prevScreening">Yes, previously screened</label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- WIZARD NAVIGATION BUTTONS -->
+        <div class="d-flex justify-content-between align-items-center pt-3 border-top flex-wrap gap-2">
+          <div>
+            {% if active_step > 1 %}
+            <button type="submit" name="action" value="previous" formnovalidate class="btn btn-outline-secondary px-4">
+              <i class="fas fa-arrow-left me-2"></i>Previous Section
+            </button>
+            {% else %}
+            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary px-4">
+              <i class="fas fa-home me-2"></i>Back to Dashboard
+            </a>
+            {% endif %}
+          </div>
+
+          <div>
+            {% if active_step < 5 %} <button type="submit" name="action" value="save_and_continue"
+              class="btn btn-primary btn-lg px-4 shadow-sm"
+              style="background: linear-gradient(135deg, #1e40af, #0d9488); border: none;">
+              Save and Continue<i class="fas fa-arrow-right ms-2"></i>
+              </button>
+              {% else %}
+              <button type="submit" name="action" value="submit_final" class="btn btn-success btn-lg px-5 shadow">
+                <i class="fas fa-brain me-2"></i>Submit Final Screening
+              </button>
+              {% endif %}
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/questionnaire.js') }}"></script>
+{% endblock %}

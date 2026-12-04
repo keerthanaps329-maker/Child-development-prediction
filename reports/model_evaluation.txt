@@ -1,0 +1,67 @@
+
+===============================================================
+  MODEL EVALUATION REPORT — Random Forest Classifier
+  Project: Explainable AI for Child Development Prediction
+===============================================================
+
+TARGET VARIABLE : Developmental_Status (Normal=0, Delayed=1)
+TEST SET SIZE   : 1500 samples
+
+─────────────────────────────────────────
+  CORE TEST SET METRICS
+─────────────────────────────────────────
+  Accuracy          : 0.8060  (80.60%)
+  ROC-AUC           : 0.8115
+  Average Precision : 0.5557
+
+  ── Delayed Class ──
+  Precision         : 0.5307
+  Recall            : 0.5563
+  F1-score          : 0.5432
+
+  ── Macro Averages ──
+  Precision (macro) : 0.7066
+  Recall (macro)    : 0.7138
+  F1 (macro)        : 0.7100
+
+─────────────────────────────────────────
+  CONFUSION MATRIX
+─────────────────────────────────────────
+  [[TN=1036  FP=153]
+   [FN=138  TP=173]]
+
+─────────────────────────────────────────
+  5-FOLD CROSS-VALIDATION (Training Data)
+─────────────────────────────────────────
+  Accuracy Mean : 0.8029
+  F1 Mean       : 0.5321
+  ROC-AUC Mean  : 0.8134
+
+─────────────────────────────────────────
+  OPTIMAL THRESHOLD
+─────────────────────────────────────────
+  Best Threshold (Youden's J) : 0.3300
+  (Default threshold = 0.5)
+
+─────────────────────────────────────────
+  CLASSIFICATION REPORT
+─────────────────────────────────────────
+              precision    recall  f1-score   support
+
+      Normal     0.8825    0.8713    0.8769      1189
+     Delayed     0.5307    0.5563    0.5432       311
+
+    accuracy                         0.8060      1500
+   macro avg     0.7066    0.7138    0.7100      1500
+weighted avg     0.8095    0.8060    0.8077      1500
+
+
+─────────────────────────────────────────
+  PLOTS GENERATED
+─────────────────────────────────────────
+  static/plots/confusion_matrix.png
+  static/plots/confusion_matrix_normalized.png
+  static/plots/roc_curve.png
+  static/plots/precision_recall_curve.png
+  static/plots/cv_scores.png
+===============================================================

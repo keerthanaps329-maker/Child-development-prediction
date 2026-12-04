@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+{% block title %}AI Assistant — Child Development AI{% endblock %}
+
+{% block head %}
+<link href="{{ url_for('static', filename='css/chatbot.css') }}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div id="cg-chatbot-root"
+     data-child-id="{{ selected_child.id if selected_child else '' }}"
+     data-has-history="{{ 'true' if chat_history else 'false' }}">
+
+  <!-- Active Child Profile Bar (Automatic age & ID from authenticated parent's profile; no manual age input) -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <h2 class="fw-bold mb-0">
+        <i class="fas fa-robot me-2 text-primary"></i>ChildGrowth AI Assistant
+      </h2>
+      <p class="text-muted mb-0">Personalized developmental guidance for children aged 2–12</p>
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+      {% if selected_child %}
+        {% if children|length > 1 %}
+          <label for="cg-child-select" class="small text-muted fw-semibold mb-0">Child Profile:</label>
+          <select id="cg-child-select" class="form-select form-select-sm" style="width: auto;">
+            {% for c in children %}
+              <option value="{{ c.id }}" {% if c.id == selected_child.id %}selected{% endif %}>
+                {{ c.name }} ({{ c.age }} yrs)
+              </option>
+            {% endfor %}
+          </select>
+        {% else %}
+          <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2">
+            <i class="fas fa-child me-1"></i>{{ selected_child.name }} • Age {{ selected_child.age }} yrs
+          </span>
+        {% endif %}
+      {% else %}
+        <a href="{{ url_for('add_child_route') }}" class="btn btn-sm btn-outline-primary">
+          <i class="fas fa-plus me-1"></i>Add Child Profile
+        </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- 1. LANDING PAGE VIEW -->
+  <section id="chatbot-landing">
+    <!-- Welcome Hero -->
+    <div class="card cg-hero-card mb-4">
+      <div class="card-body p-4 p-md-5">
+        <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-4">
+          <div class="d-flex align-items-start gap-3">
+            <div class="cg-avatar-badge">
+              <i class="fas fa-robot"></i>
+            </div>
+            <div>
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <span class="cg-online-dot"></span>
+                <span class="small fw-semibold text-white-50">Online • Clinical Decision-Support Guide</span>
+              </div>
+              <h3 class="fw-bold mb-2">Welcome to ChildGrowth AI!</h3>
+              <p class="mb-0 text-white-50" style="max-width: 680px;">
+                Hello {{ current_user.name }}! I'm your ChildGrowth AI Assistant. I'm here to help you
+                understand your child's developmental milestones, 5-section questionnaire responses,
+                AI screening results, and specialist recommendations.
+              </p>
+            </div>
+          </div>
+
+          <button id="start-chat-btn" type="button" class="btn btn-light btn-lg fw-semibold px-4 flex-shrink-0">
+            <i class="fas fa-comments me-2 text-primary"></i>Start Chatting
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Development Categories -->
+    <div class="mb-4">
+      <h5 class="fw-bold mb-3">
+        <i class="fas fa-th-large me-2 text-primary"></i>Development Categories
+      </h5>
+      <div class="row g-3">
+        {% for cat in catalog.categories %}
+        <div class="col-md-6 col-lg-4">
+          <div class="card cg-category-card h-100" data-chatbot-prompt="{{ cat.prompt }}">
+            <div class="card-body d-flex align-items-start gap-3">
+              <div class="cg-cat-icon bg-{{ cat.color }}-subtle text-{{ cat.color }}">
+                <i class="fas {{ cat.icon }}"></i>
+              </div>
+              <div>
+                <h6 class="fw-bold mb-1">{{ cat.title }}</h6>
+                <p class="text-muted small mb-0">{{ cat.description }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Suggested Questions -->
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <h5 class="fw-bold mb-3">
+          <i class="fas fa-lightbulb me-2 text-warning"></i>Suggested Questions
+        </h5>
+        <div class="d-flex flex-wrap gap-2">
+          {% for q in catalog.suggested_questions %}
+          <button type="button"
+                  class="btn btn-outline-primary cg-suggested-btn"
+                  data-chatbot-prompt="{{ q }}">
+            <i class="fas fa-comment-dots me-1"></i>{{ q }}
+          </button>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Frequently Asked Questions -->
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5 class="fw-bold mb-3">
+          <i class="fas fa-question-circle me-2 text-primary"></i>Frequently Asked Questions
+        </h5>
+        <div class="accordion accordion-flush" id="chatbotFaqAccordion">
+          {% for faq in catalog.faqs %}
+          <div class="accordion-item">
+            <h2 class="accordion-header">
+              <button class="accordion-button {% if not loop.first %}collapsed{% endif %} fw-semibold"
+                      type="button"
+                      data-bs-toggle="collapse"
+                      data-bs-target="#faqItem{{ loop.index }}">
+                {{ faq.question }}
+              </button>
+            </h2>
+            <div id="faqItem{{ loop.index }}"
+                 class="accordion-collapse collapse {% if loop.first %}show{% endif %}"
+                 data-bs-parent="#chatbotFaqAccordion">
+              <div class="accordion-body text-muted">
+                {{ faq.answer }}
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. CHAT INTERFACE WORKSPACE -->
+  <section id="chatbot-workspace" class="d-none">
+    <div class="cg-chat-shell">
+      <!-- Chat Header -->
+      <div class="cg-chat-header d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-2">
+          <i class="fas fa-robot fs-4"></i>
+          <div>
+            <div class="fw-bold d-flex align-items-center gap-2">
+              <span>ChildGrowth AI Assistant</span>
+              <span class="cg-online-dot"></span>
+            </div>
+            <div class="small text-white-50">
+              {% if selected_child %}
+                Using profile: {{ selected_child.name }} ({{ selected_child.age }} yrs)
+              {% else %}
+                General Child Development Mode (Ages 2–12)
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex gap-2">
+          <button id="back-to-landing-btn" type="button" class="btn btn-sm btn-outline-light">
+            <i class="fas fa-th-large me-1"></i>Overview
+          </button>
+          <button id="reset-chat-btn" type="button" class="btn btn-sm btn-light">
+            <i class="fas fa-rotate-right me-1"></i>Reset Chat
+          </button>
+        </div>
+      </div>
+
+      <!-- Messages -->
+      <div id="cg-chat-messages" class="cg-chat-messages">
+        <div class="cg-msg-row cg-assistant" data-welcome-msg="true">
+          <div class="cg-bubble">Welcome to ChildGrowth AI! I'm here to help you understand your child's developmental milestones, 5-section questionnaire responses, AI screening results, and specialist recommendations. How can I help you today?</div>
+          <div class="cg-msg-meta">
+            <span>Assistant</span>
+          </div>
+        </div>
+
+        {% for msg in chat_history %}
+        <div class="cg-msg-row {{ 'cg-user' if msg.role == 'user' else 'cg-assistant' }}">
+          <div class="cg-bubble">{{ msg.text }}</div>
+          <div class="cg-msg-meta">
+            <span>{{ msg.timestamp }}</span>
+            {% if msg.role == 'assistant' and msg.layer %}
+              <span class="cg-layer-pill">{{ msg.layer }}</span>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- Error Alert -->
+      <div id="cg-chat-error" class="alert alert-danger m-2 mb-0 py-2 small d-none" role="alert"></div>
+
+      <!-- Input Bar -->
+      <div class="cg-chat-input-bar">
+        <div class="input-group">
+          <textarea id="cg-chat-input"
+                    class="form-control cg-chat-textarea"
+                    rows="1"
+                    placeholder="Ask me anything about your child's development..."></textarea>
+          <button id="cg-send-btn" type="button" class="btn btn-primary px-4">
+            <i class="fas fa-paper-plane me-1"></i>Send
+          </button>
+        </div>
+        <div class="small text-muted mt-1">
+          Press <kbd>Enter</kbd> to send • <kbd>Shift</kbd>+<kbd>Enter</kbd> for new line • Educational guidance only (not a medical diagnosis).
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+{% endblock %}

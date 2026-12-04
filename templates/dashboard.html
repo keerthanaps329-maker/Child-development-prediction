@@ -1,0 +1,475 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — ChildGrowth AI Healthcare Platform{% endblock %}
+
+{% block content %}
+<!-- C. MAIN DASHBOARD HEADER -->
+<div class="cg-dash-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+  <div>
+    <h1 class="cg-dash-heading">
+      Welcome to <span class="cg-brand-accent">ChildGrowth AI</span>
+    </h1>
+    <p class="cg-dash-subtitle">
+      Together for a Brighter Developmental Future • Pediatric Clinical Decision Support
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('chatbot_page') }}" class="cg-btn-outline">
+      <i class="fas fa-robot text-info"></i>
+      <span>AI Assistant</span>
+    </a>
+    <a href="{{ url_for('add_child_route') }}" class="cg-btn-primary">
+      <i class="fas fa-plus"></i>
+      <span>Add Child Profile</span>
+    </a>
+  </div>
+</div>
+
+<!-- D. FOUR SUMMARY CARDS -->
+<div class="row g-3 mb-4">
+  <!-- Card 1: Total Assessments -->
+  <div class="col-sm-6 col-xl-3">
+    <div class="cg-summary-card">
+      <div class="cg-summary-info">
+        <span class="cg-summary-label">Total Assessments</span>
+        <span class="cg-summary-value">{{ stats.total_screenings }}</span>
+      </div>
+      <div class="cg-summary-icon cg-icon-blue">
+        <i class="fas fa-clipboard-check"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card 2: Completed -->
+  <div class="col-sm-6 col-xl-3">
+    <div class="cg-summary-card">
+      <div class="cg-summary-info">
+        <span class="cg-summary-label">Completed</span>
+        <span class="cg-summary-value">{{ stats.total_screenings }}</span>
+      </div>
+      <div class="cg-summary-icon cg-icon-teal">
+        <i class="fas fa-check-circle"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card 3: Pending Reviews -->
+  <div class="col-sm-6 col-xl-3">
+    <div class="cg-summary-card">
+      <div class="cg-summary-info">
+        <span class="cg-summary-label">Pending Reviews</span>
+        <span class="cg-summary-value">
+          {% set pending_count = 0 %}
+          {% if recent_screenings %}
+            {% for s in recent_screenings %}
+              {% if s.prediction == 'Delayed' %}
+                {% set pending_count = pending_count + 1 %}
+              {% endif %}
+            {% endfor %}
+          {% endif %}
+          {{ pending_count }}
+        </span>
+      </div>
+      <div class="cg-summary-icon cg-icon-amber">
+        <i class="fas fa-user-md"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card 4: Reports Generated -->
+  <div class="col-sm-6 col-xl-3">
+    <div class="cg-summary-card">
+      <div class="cg-summary-info">
+        <span class="cg-summary-label">Reports Generated</span>
+        <span class="cg-summary-value">{{ stats.total_screenings }}</span>
+      </div>
+      <div class="cg-summary-icon cg-icon-purple">
+        <i class="fas fa-file-medical-alt"></i>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN WORKFLOW & ANALYTICS ROW -->
+<div class="row g-4 mb-4">
+
+  <!-- E. PROJECT WORKFLOW (Vertical Progress Component) -->
+  <div class="col-lg-6">
+    <div class="cg-card h-100">
+      <div class="cg-card-header">
+        <h5 class="cg-card-title">
+          <i class="fas fa-project-diagram"></i>
+          <span>Clinical AI Workflow</span>
+        </h5>
+        <span class="badge bg-light text-muted border">6 Stages</span>
+      </div>
+      <div class="cg-card-body">
+        <div class="cg-workflow-list">
+
+          <!-- Stage 1: Child Assessment -->
+          <div class="cg-workflow-step {% if children %}completed{% else %}in-progress{% endif %}">
+            <div class="cg-step-number">
+              {% if children %}<i class="fas fa-check"></i>{% else %}1{% endif %}
+            </div>
+            <div class="cg-step-content">
+              <div class="cg-step-title">
+                <span>1. Child Assessment</span>
+                {% if children %}
+                  <span class="cg-badge cg-badge-completed">Completed</span>
+                {% else %}
+                  <span class="cg-badge cg-badge-in-progress">In Progress</span>
+                {% endif %}
+              </div>
+              <p class="cg-step-desc">
+                Register child profile, demographics, chronological age (2–12 yrs), and developmental background.
+              </p>
+            </div>
+          </div>
+
+          <!-- Stage 2: Screening -->
+          <div class="cg-workflow-step {% if stats.total_screenings > 0 %}completed{% elif children %}in-progress{% else %}not-started{% endif %}">
+            <div class="cg-step-number">
+              {% if stats.total_screenings > 0 %}<i class="fas fa-check"></i>{% else %}2{% endif %}
+            </div>
+            <div class="cg-step-content">
+              <div class="cg-step-title">
+                <span>2. Screening Questionnaire</span>
+                {% if stats.total_screenings > 0 %}
+                  <span class="cg-badge cg-badge-completed">Completed</span>
+                {% elif children %}
+                  <span class="cg-badge cg-badge-in-progress">Ready to Start</span>
+                {% else %}
+                  <span class="cg-badge cg-badge-not-started">Pending Child</span>
+                {% endif %}
+              </div>
+              <p class="cg-step-desc">
+                5-section multi-step screening: Behavioral checklist (Q1–Q10), Speech/Cognitive, Motor, and Social domains.
+              </p>
+            </div>
+          </div>
+
+          <!-- Stage 3: Concern Identification -->
+          <div class="cg-workflow-step {% if stats.total_screenings > 0 %}completed{% else %}pending{% endif %}">
+            <div class="cg-step-number">
+              {% if stats.total_screenings > 0 %}<i class="fas fa-check"></i>{% else %}3{% endif %}
+            </div>
+            <div class="cg-step-content">
+              <div class="cg-step-title">
+                <span>3. Concern Identification</span>
+                {% if stats.total_screenings > 0 %}
+                  <span class="cg-badge cg-badge-completed">Completed</span>
+                {% else %}
+                  <span class="cg-badge cg-badge-pending">Pending Screening</span>
+                {% endif %}
+              </div>
+              <p class="cg-step-desc">
+                Automated clinical cutoff analysis identifying domain-specific developmental delays across 6 functional areas.
+              </p>
+            </div>
+          </div>
+
+          <!-- Stage 4: Specialist Review -->
+          <div class="cg-workflow-step {% if stats.total_screenings > 0 %}completed{% else %}pending{% endif %}">
+            <div class="cg-step-number">
+              {% if stats.total_screenings > 0 %}<i class="fas fa-check"></i>{% else %}4{% endif %}
+            </div>
+            <div class="cg-step-content">
+              <div class="cg-step-title">
+                <span>4. Specialist Review & SHAP Explainability</span>
+                {% if stats.total_screenings > 0 %}
+                  <span class="cg-badge cg-badge-completed">Ready</span>
+                {% else %}
+                  <span class="cg-badge cg-badge-pending">Pending</span>
+                {% endif %}
+              </div>
+              <p class="cg-step-desc">
+                Random Forest prediction accompanied by transparent SHAP local attributions and feature ranking.
+              </p>
+            </div>
+          </div>
+
+          <!-- Stage 5: Specialist Recommendations -->
+          <div class="cg-workflow-step {% if stats.total_screenings > 0 %}completed{% else %}pending{% endif %}">
+            <div class="cg-step-number">
+              {% if stats.total_screenings > 0 %}<i class="fas fa-check"></i>{% else %}5{% endif %}
+            </div>
+            <div class="cg-step-content">
+              <div class="cg-step-title">
+                <span>5. Specialist Recommendations</span>
+                {% if stats.total_screenings > 0 %}
+                  <span class="cg-badge cg-badge-completed">Generated</span>
+                {% else %}
+                  <span class="cg-badge cg-badge-pending">Pending</span>
+                {% endif %}
+              </div>
+              <p class="cg-step-desc">
+                AI-ranked therapeutic modalities (Speech, Occupational, Physical, Social Communication) with clinician review status.
+              </p>
+            </div>
+          </div>
+
+          <!-- Stage 6: Developmental Report -->
+          <div class="cg-workflow-step {% if stats.total_screenings > 0 %}completed{% else %}pending{% endif %}">
+            <div class="cg-step-number">
+              {% if stats.total_screenings > 0 %}<i class="fas fa-check"></i>{% else %}6{% endif %}
+            </div>
+            <div class="cg-step-content">
+              <div class="cg-step-title">
+                <span>6. Comprehensive Developmental Report</span>
+                {% if stats.total_screenings > 0 %}
+                  <span class="cg-badge cg-badge-completed">Ready (PDF)</span>
+                {% else %}
+                  <span class="cg-badge cg-badge-pending">Pending</span>
+                {% endif %}
+              </div>
+              <p class="cg-step-desc">
+                Multi-page clinical summary PDF report with charts, domain scores, and printable specialist referral notes.
+              </p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- F. PREDICTION DISTRIBUTION DOUGHNUT CHART -->
+  <div class="col-lg-6">
+    <div class="cg-card h-100 d-flex flex-column">
+      <div class="cg-card-header">
+        <h5 class="cg-card-title">
+          <i class="fas fa-chart-pie"></i>
+          <span>Prediction Distribution</span>
+        </h5>
+        <span class="badge bg-light text-muted border">Real Data</span>
+      </div>
+      <div class="cg-card-body d-flex flex-column justify-content-between flex-grow-1">
+        {% if stats.total_screenings > 0 %}
+          <div style="position: relative; max-height: 250px;" class="d-flex justify-content-center align-items-center my-auto">
+            <canvas id="predictionDoughnutChart"></canvas>
+          </div>
+          <div class="mt-4 pt-3 border-top">
+            <div class="row text-center g-2">
+              <div class="col-6">
+                <div class="p-2 rounded" style="background: rgba(22, 135, 232, 0.08);">
+                  <div class="small fw-semibold text-muted">Normal Predictions</div>
+                  <div class="fs-4 fw-bold" style="color: var(--cg-primary-blue);">{{ stats.normal_count }}</div>
+                  <div class="small text-muted">
+                    {{ ((stats.normal_count / stats.total_screenings) * 100) | round(1) }}%
+                  </div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="p-2 rounded" style="background: rgba(245, 158, 11, 0.08);">
+                  <div class="small fw-semibold text-muted">Delayed Predictions</div>
+                  <div class="fs-4 fw-bold" style="color: var(--cg-warning);">{{ stats.delayed_count }}</div>
+                  <div class="small text-muted">
+                    {{ ((stats.delayed_count / stats.total_screenings) * 100) | round(1) }}%
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        {% else %}
+          <div class="text-center py-5 my-auto text-muted">
+            <i class="fas fa-chart-pie fa-3x mb-3 text-secondary opacity-50"></i>
+            <h6 class="fw-bold">No Screenings Recorded Yet</h6>
+            <p class="small text-muted mb-3">Complete an initial screening questionnaire to view the prediction distribution chart.</p>
+            {% if children %}
+              <a href="{{ url_for('questionnaire', child_id=children[0].id) }}" class="cg-btn-primary">
+                <i class="fas fa-clipboard-list"></i>
+                <span>Start First Screening</span>
+              </a>
+            {% else %}
+              <a href="{{ url_for('add_child_route') }}" class="cg-btn-primary">
+                <i class="fas fa-plus"></i>
+                <span>Add First Child</span>
+              </a>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- LOWER ROW: REGISTERED CHILDREN & G. RECENT ACTIVITY -->
+<div class="row g-4">
+
+  <!-- Registered Children Section -->
+  <div class="col-lg-6">
+    <div class="cg-card h-100">
+      <div class="cg-card-header">
+        <h5 class="cg-card-title">
+          <i class="fas fa-children"></i>
+          <span>Registered Children</span>
+        </h5>
+        <a href="{{ url_for('add_child_route') }}" class="btn btn-sm btn-outline-primary">
+          <i class="fas fa-plus me-1"></i>Add Child
+        </a>
+      </div>
+      <div class="cg-card-body p-0">
+        {% if children %}
+          <div class="list-group list-group-flush">
+            {% for child in children %}
+              <div class="list-group-item d-flex justify-content-between align-items-center p-3">
+                <div class="d-flex align-items-center gap-3">
+                  <div class="cg-summary-icon cg-icon-blue" style="width: 42px; height: 42px; font-size: 1.1rem;">
+                    <i class="fas fa-child"></i>
+                  </div>
+                  <div>
+                    <h6 class="mb-0 fw-bold text-dark">
+                      {{ child.name }}
+                      {% set del_req = deletion_map.get(child.id) if deletion_map else None %}
+                      {% if del_req and del_req.request_status == 'Pending' %}
+                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle ms-1">Deletion Pending</span>
+                      {% elif del_req and del_req.request_status == 'Rejected' %}
+                        <span class="badge bg-secondary-subtle text-secondary border ms-1">Deletion Rejected</span>
+                      {% endif %}
+                    </h6>
+                    <small class="text-muted">
+                      Age {{ child.age }} yrs • {{ child.gender }}
+                      {% if child.dob %} • DOB: {{ child.dob }}{% endif %}
+                    </small>
+                  </div>
+                </div>
+                <div class="d-flex gap-2">
+                  <a href="{{ url_for('questionnaire', child_id=child.id) }}"
+                     class="btn btn-sm btn-primary"
+                     title="Start Screening Questionnaire">
+                    <i class="fas fa-clipboard-list me-1"></i>Screen
+                  </a>
+                  <a href="{{ url_for('edit_child', child_id=child.id) }}"
+                     class="btn btn-sm btn-outline-primary"
+                     title="Edit Child Profile">
+                    <i class="fas fa-edit"></i>
+                  </a>
+                  <a href="{{ url_for('view_child', child_id=child.id) }}"
+                     class="btn btn-sm btn-outline-secondary"
+                     title="View Profile & Assessments">
+                    <i class="fas fa-eye"></i>
+                  </a>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="text-center py-5 text-muted">
+            <i class="fas fa-child fa-3x mb-3 opacity-25"></i>
+            <h6>No Children Added Yet</h6>
+            <p class="small text-muted mb-3">Add a child's profile to begin developmental tracking and screenings.</p>
+            <a href="{{ url_for('add_child_route') }}" class="cg-btn-primary">
+              <i class="fas fa-plus"></i>
+              <span>Add Child Profile</span>
+            </a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- G. RECENT ACTIVITY PANEL -->
+  <div id="recent-screenings" class="col-lg-6">
+    <div class="cg-card h-100">
+      <div class="cg-card-header">
+        <h5 class="cg-card-title">
+          <i class="fas fa-history"></i>
+          <span>Recent Activity & Assessments</span>
+        </h5>
+        <span class="badge bg-light text-muted border">Live Records</span>
+      </div>
+      <div class="cg-card-body p-0">
+        {% if recent_screenings %}
+          <div class="list-group list-group-flush">
+            {% for s in recent_screenings[:6] %}
+              <div class="list-group-item p-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div class="d-flex align-items-center gap-3">
+                  <div class="cg-activity-icon {% if s.prediction == 'Normal' %}cg-act-normal{% else %}cg-act-delayed{% endif %}">
+                    {% if s.prediction == 'Normal' %}
+                      <i class="fas fa-check-circle"></i>
+                    {% else %}
+                      <i class="fas fa-exclamation-triangle"></i>
+                    {% endif %}
+                  </div>
+                  <div>
+                    <div class="fw-bold text-dark">{{ s.child_name }} — Developmental Assessment</div>
+                    <div class="small text-muted">
+                      Screened on {{ s.screened_at[:10] if s.screened_at else 'Recent' }} •
+                      <span class="badge {% if s.prediction == 'Normal' %}bg-success-subtle text-success border border-success-subtle{% else %}bg-warning-subtle text-warning-emphasis border border-warning-subtle{% endif %}">
+                        {{ s.prediction }}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="text-center py-5 text-muted">
+            <i class="fas fa-clipboard-list fa-3x mb-3 opacity-25"></i>
+            <h6>No Activity Recorded</h6>
+            <p class="small text-muted mb-0">Completed screenings and clinical assessments will appear here.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if stats.total_screenings > 0 %}
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  const chartCanvas = document.getElementById('predictionDoughnutChart');
+  if (chartCanvas) {
+    const ctx = chartCanvas.getContext('2d');
+    new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Normal', 'Delayed'],
+        datasets: [{
+          data: [{{ stats.normal_count }}, {{ stats.delayed_count }}],
+          backgroundColor: ['#1687E8', '#F59E0B'],
+          borderColor: '#ffffff',
+          borderWidth: 3,
+          hoverOffset: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '72%',
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: {
+              boxWidth: 14,
+              padding: 16,
+              font: {
+                weight: '600',
+                size: 13
+              }
+            }
+          },
+          tooltip: {
+            backgroundColor: '#111F3A',
+            padding: 12,
+            cornerRadius: 8,
+            callbacks: {
+              label: function(ctx) {
+                const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                const pct = total > 0 ? ((ctx.parsed / total) * 100).toFixed(1) : 0;
+                return ' ' + ctx.label + ': ' + ctx.parsed + ' assessments (' + pct + '%)';
+              }
+            }
+          }
+        }
+      }
+    });
+  }
+});
+</script>
+{% endif %}
+{% endblock %}

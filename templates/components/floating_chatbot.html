@@ -1,0 +1,106 @@
+<!-- Reusable Floating & Draggable ChildGrowth AI Chatbot Component -->
+<div id="cg-float-root"
+     class="cg-float-root"
+     data-child-id="{{ chatbot_selected_child.id if chatbot_selected_child else '' }}"
+     data-child-label="{{ (chatbot_selected_child.name ~ ' (' ~ chatbot_selected_child.age ~ ' yrs)') if chatbot_selected_child else 'Ages 2–12 Guide' }}">
+
+  <!-- Floating Launcher Button (draggable when closed) -->
+  <button id="cg-float-launcher"
+          type="button"
+          class="cg-float-launcher"
+          aria-label="Open ChildGrowth AI Chatbot"
+          title="Ask ChildGrowth AI">
+    <span class="cg-launcher-icon">
+      <i class="fas fa-robot"></i>
+    </span>
+    <span class="cg-launcher-badge" aria-hidden="true"></span>
+  </button>
+
+  <!-- Floating Chat Window -->
+  <div id="cg-float-window"
+       class="cg-float-window cg-hidden"
+       role="dialog"
+       aria-label="ChildGrowth AI Chatbot">
+
+    <!-- Draggable Header -->
+    <div id="cg-float-header" class="cg-float-header">
+      <div class="cg-header-brand">
+        <div class="cg-header-logo">
+          <i class="fas fa-robot"></i>
+        </div>
+        <div class="cg-header-text">
+          <div class="cg-header-title">
+            <span>ChildGrowth AI</span>
+            <span class="cg-status-dot" title="Online"></span>
+          </div>
+          <div class="cg-header-subtitle">
+            {% if chatbot_selected_child %}
+              {{ chatbot_selected_child.name }} • {{ chatbot_selected_child.age }} yrs
+            {% else %}
+              Child Development (Ages 2–12)
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="cg-header-actions">
+        <button id="cg-float-reset" type="button" class="cg-icon-btn" title="Reset conversation" aria-label="Reset conversation">
+          <i class="fas fa-rotate-right"></i>
+        </button>
+        <button id="cg-float-minimize" type="button" class="cg-icon-btn" title="Minimize" aria-label="Minimize">
+          <i class="fas fa-minus"></i>
+        </button>
+        <button id="cg-float-expand" type="button" class="cg-icon-btn" title="Expand" aria-label="Expand">
+          <i class="fas fa-expand-alt"></i>
+        </button>
+        <button id="cg-float-close" type="button" class="cg-icon-btn" title="Close" aria-label="Close">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Optional Child Switcher (only if parent has >1 child; no age input) -->
+    {% if chatbot_children|length > 1 %}
+    <div class="cg-float-profile-bar">
+      <label for="cg-float-child-select" class="small text-muted mb-0">Profile:</label>
+      <select id="cg-float-child-select" class="form-select form-select-sm cg-float-select">
+        {% for c in chatbot_children %}
+          <option value="{{ c.id }}" {% if chatbot_selected_child and c.id == chatbot_selected_child.id %}selected{% endif %}>
+            {{ c.name }} ({{ c.age }} yrs)
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+    {% endif %}
+
+    <!-- Chat Messages Area -->
+    <div id="cg-float-messages" class="cg-float-messages">
+      <div class="cg-fmsg cg-fmsg-bot" data-welcome="true">
+        <div class="cg-fmsg-bubble">Welcome to ChildGrowth AI! 👋
+I'm here to help you understand your child's developmental milestones, 5-section questionnaire responses, screening results, and specialist recommendations. How can I help you today?</div>
+        <div class="cg-fmsg-time">Assistant</div>
+      </div>
+
+      {% for msg in chatbot_history %}
+      <div class="cg-fmsg {{ 'cg-fmsg-user' if msg.role == 'user' else 'cg-fmsg-bot' }}">
+        <div class="cg-fmsg-bubble">{{ msg.text }}</div>
+        <div class="cg-fmsg-time">{{ msg.timestamp }}</div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Error Notice -->
+    <div id="cg-float-error" class="cg-float-error d-none" role="alert"></div>
+
+    <!-- Input Bar -->
+    <div id="cg-float-input-bar" class="cg-float-input-bar">
+      <textarea id="cg-float-input"
+                class="cg-float-textarea"
+                rows="1"
+                placeholder="Ask me anything about your child's development..."></textarea>
+      <button id="cg-float-send" type="button" class="cg-send-btn" aria-label="Send message" title="Send">
+        <i class="fas fa-paper-plane"></i>
+      </button>
+    </div>
+  </div>
+</div>

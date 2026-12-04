@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+{% block title %}Clinical Report — Child Development AI{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-10">
+
+    <!-- Action Toolbar (Hidden during print) -->
+    <div class="d-flex justify-content-between align-items-center mb-4 d-print-none flex-wrap gap-2">
+      <a href="{{ url_for('result', screening_id=screening.id) }}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-1"></i>Back to Result
+      </a>
+      <div class="d-flex gap-2">
+        <button onclick="window.print()" class="btn btn-outline-primary">
+          <i class="fas fa-print me-1"></i>Print Report
+        </button>
+        <a href="{{ url_for('report', screening_id=screening.id, format='pdf') }}" class="btn btn-danger">
+          <i class="fas fa-file-pdf me-1"></i>Download Official PDF
+        </a>
+      </div>
+    </div>
+
+    <!-- Printable Report Container -->
+    <div class="card shadow border p-5 bg-white printable-card">
+
+      <!-- Header Banner -->
+      <div class="border-bottom pb-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <h2 class="fw-bold text-primary mb-1">
+              <i class="fas fa-brain me-2"></i>CHILD DEVELOPMENT SCREENING REPORT
+            </h2>
+            <p class="text-muted mb-0 small">Explainable AI Decision-Support System | Random Forest & SHAP</p>
+          </div>
+          <div class="text-end text-muted small">
+            <div><strong>Report ID:</strong> SCR-{{ "%05d"|format(screening.id) }}</div>
+            <div><strong>Date:</strong> {{ screening.screened_at[:10] }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Child & Evaluator Information -->
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <div class="p-3 bg-light rounded border">
+            <h6 class="fw-bold text-primary mb-2"><i class="fas fa-child me-2"></i>Child Demographics</h6>
+            <table class="table table-sm table-borderless mb-0 small">
+              <tr>
+                <th class="text-muted" style="width: 40%">Name:</th>
+                <td class="fw-bold">{{ child.name }}</td>
+              </tr>
+              <tr>
+                <th class="text-muted">Age:</th>
+                <td>{{ child.age }} Years</td>
+              </tr>
+              <tr>
+                <th class="text-muted">Gender:</th>
+                <td>{{ child.gender }}</td>
+              </tr>
+              <tr>
+                <th class="text-muted">Date of Birth:</th>
+                <td>{{ child.dob or 'Not recorded' }}</td>
+              </tr>
+            </table>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="p-3 bg-light rounded border">
+            <h6 class="fw-bold text-primary mb-2"><i class="fas fa-user-tie me-2"></i>Clinical & Assessment Details</h6>
+            <table class="table table-sm table-borderless mb-0 small">
+              <tr>
+                <th class="text-muted" style="width: 45%">Evaluator / Parent:</th>
+                <td class="fw-bold">{{ user.name }}</td>
+              </tr>
+              <tr>
+                <th class="text-muted">Family PDD History:</th>
+                <td>{{ 'Yes' if screening.family_member_with_pdd else 'No' }}</td>
+              </tr>
+              <tr>
+                <th class="text-muted">Prior Screening:</th>
+                <td>{{ 'Yes' if screening.previous_screening else 'No' }}</td>
+              </tr>
+              <tr>
+                <th class="text-muted">Screening Score:</th>
+                <td class="fw-bold">{{ screening.screening_score or 0 }} / 10</td>
+              </tr>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Assessment Result -->
+      {% set is_delayed = screening.prediction == 'Delayed' %}
+      <div
+        class="card border mb-4 {% if is_delayed %}border-danger bg-danger-subtle{% else %}border-success bg-success-subtle{% endif %}">
+        <div class="card-body p-4">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+            <h4 class="fw-bold mb-0 {% if is_delayed %}text-danger{% else %}text-success{% endif %}">
+              Developmental Status: {{ screening.prediction|upper }}
+            </h4>
+            <span class="badge {% if is_delayed %}bg-danger{% else %}bg-success{% endif %} fs-6 px-3 py-2">
+              Confidence: {{ "%.1f"|format((screening.probability_delayed if is_delayed else
+              screening.probability_normal) * 100) }}%
+            </span>
+          </div>
+          <p class="mb-0 small text-secondary">
+            Classification probability: <strong>P(Normal) = {{ "%.1f"|format(screening.probability_normal * 100)
+              }}%</strong>,
+            <strong>P(Delayed) = {{ "%.1f"|format(screening.probability_delayed * 100) }}%</strong> (Decision threshold
+            = {{ screening.threshold_used or 0.50 }}).
+          </p>
+        </div>
+      </div>
+
+      <!-- Domain Breakdown Table -->
+      <h5 class="fw-bold text-dark border-bottom pb-2 mb-3">Developmental Milestone Scores (Scale 1–10)</h5>
+      <div class="table-responsive mb-4">
+        <table class="table table-bordered table-sm text-center align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Comprehension</th>
+              <th>Expression</th>
+              <th>Speech Clarity</th>
+              <th>Vocabulary</th>
+              <th>Attention Span</th>
+              <th>Social Interaction</th>
+              <th>Gross Motor</th>
+              <th>Fine Motor</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="fw-bold">
+              <td>{{ screening.comprehension_score or 5 }}</td>
+              <td>{{ screening.expression_score or 5 }}</td>
+              <td>{{ screening.speech_clarity_score or 5 }}</td>
+              <td>{{ screening.vocabulary_score or 5 }}</td>
+              <td>{{ screening.attention_span_score or 5 }}</td>
+              <td>{{ screening.social_interaction_score or 5 }}</td>
+              <td>{{ screening.gross_motor_skills_score or 5 }}</td>
+              <td>{{ screening.fine_motor_skills_score or 5 }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- SHAP Explainability Table -->
+      <h5 class="fw-bold text-dark border-bottom pb-2 mb-3">SHAP Explainability Key Findings</h5>
+      <p class="small text-muted mb-3">Factors evaluated by the AI model that significantly influenced this
+        classification:</p>
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <div class="border rounded p-3 bg-light">
+            <h6 class="fw-bold text-danger mb-2">Factors Influencing Delay Classification:</h6>
+            <ul class="list-group list-group-flush small">
+              {% if positive_factors %}
+              {% for f in positive_factors[:5] %}
+              <li class="list-group-item bg-transparent d-flex justify-content-between px-0">
+                <span>{{ f.feature }}</span>
+                <span class="text-danger fw-bold">+{{ f.shap_value }}</span>
+              </li>
+              {% endfor %}
+              {% else %}
+              <li class="list-group-item bg-transparent px-0 text-muted">None significant</li>
+              {% endif %}
+            </ul>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="border rounded p-3 bg-light">
+            <h6 class="fw-bold text-success mb-2">Protective & Neurotypical Strengths:</h6>
+            <ul class="list-group list-group-flush small">
+              {% if negative_factors %}
+              {% for f in negative_factors[:5] %}
+              <li class="list-group-item bg-transparent d-flex justify-content-between px-0">
+                <span>{{ f.feature }}</span>
+                <span class="text-success fw-bold">{{ f.shap_value }}</span>
+              </li>
+              {% endfor %}
+              {% else %}
+              <li class="list-group-item bg-transparent px-0 text-muted">Baseline typical</li>
+              {% endif %}
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Disclaimer & Signoff -->
+      <div class="border-top pt-4 mt-2">
+        <div class="alert alert-secondary small mb-3">
+          <strong>Clinical Notice:</strong> This document represents an automated developmental screening analysis
+          generated via an Explainable Artificial Intelligence system. It is designed to assist parents and healthcare
+          providers in early developmental observation. This report does not constitute a definitive medical diagnosis.
+          A formal developmental evaluation should be conducted by certified clinical specialists.
+        </div>
+        <div class="d-flex justify-content-between text-muted small pt-2">
+          <span>System: Child Development AI (Random Forest + SHAP)</span>
+          <span>Verified & Signed: ___________________________</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
